@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T17:11:45.774Z",
+ "actualizado": "2026-12-01T17:15:43.106Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -2816,7 +2816,7 @@
    "fecha": "2026-11-05T18:39:59.075Z"
   },
   "Nmx4yf4yf": {
-   "texto": "En la parte de autopista, hay parcelas afectadas por AU, planos indices con afectación pero no tenemos la traza dibujada.",
+   "texto": "En la parte de autopista, hay parcelas afectadas por AU, planos indices con afectación pero no tenemos la traza dibujada. Ver plano 868-C-54",
    "tipo": "Preguntar",
    "para": "",
    "estado": "Pendiente",
@@ -2831,7 +2831,7 @@
    "creado": "2026-12-01T17:11:45.111Z",
    "creadoPor": "Junior",
    "por": "Junior",
-   "fecha": "2026-12-01T17:11:45.112Z"
+   "fecha": "2026-12-01T17:15:42.463Z"
   }
  }
 }
