@@ -607,12 +607,12 @@ function say(m){const el=$("#searchMsg");el.textContent=m;el.hidden=!m;clearTime
 function streetFeats(q){const n=norm(q);if(!n)return[];let fs=D.ej.filter(f=>f.nn===n);if(!fs.length){const tk=n.split(" ");fs=D.ej.filter(f=>f.nn&&tk.every(t=>f.nn.split(" ").includes(t)))}
   if(!fs.length)fs=D.ej.filter(f=>f.nn&&f.nn.includes(n));return fs}
 function goPoint(x,y){st.mark=[x,y];map.setView(U(x,y),18);inspect(null,x,y);draw()}
-$("#searchForm").addEventListener("submit",e=>{e.preventDefault();if(!D.ready)return;const q=$("#q").value.trim();if(!q)return;say("");
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();if(!D.ready)return;const q0=$("#q").value.trim();if(!q0)return;say("");const q=q0.replace(/^s\.?\s*m\.?\s*p\.?\s*:?\s*(?=\d)/i,"");
   let m;
   if(m=q.match(/^(CUR|SR)-?\s*(\d{1,3})$/i)){const id=`${m[1].toUpperCase()}-${m[2].padStart(3,"0")}`;if(st.trById[id]){showTab("tr");select("tr",id,true)}else if(st.srById[id]){showTab("sr");select("sr",id,true)}else say("No existe "+id);return}
   if(m=q.match(/^(-?\d+(?:[.,]\d+)?)[\s;,]+(-?\d+(?:[.,]\d+)?)$/)){const a=+m[1].replace(",","."),b=+m[2].replace(",",".");
     if(Math.abs(a)<90&&Math.abs(b)<180){const P=Pm(L.latLng(a,b));goPoint(P.x,P.y);return}if(a>10000&&b>50000){const ll=toLL(a,b);if(ll){const P=Pm(L.latLng(ll[0],ll[1]));goPoint(P.x,P.y)}return}say("Coordenadas fuera de la Ciudad");return}
-  if(m=q.match(/^(\d{1,3})\s*[-/ ]\s*(\d{1,3}[A-Za-z]?)$/)){const sm=m[1].padStart(3,"0")+"-"+m[2].replace(/^(\d+)/,d=>d.padStart(3,"0")).toUpperCase();const f=D.mz.find(f=>f.sm===sm);if(f){st.mark=f.lp;fitBB(f.bb,40);inspect({k:"m",i:D.mz.indexOf(f)},f.lp[0],f.lp[1]);draw()}else say("No encontré la manzana "+sm);return}
+  if(m=q.match(/^(\d{1,3})\s*[-/ ]\s*(\d{1,3}[A-Za-z]?)(?:\s*[-/ ]\s*([0-9A-Za-z]{1,4}))?$/)){const sm=m[1].padStart(3,"0")+"-"+m[2].replace(/^(\d+)/,d=>d.padStart(3,"0")).toUpperCase();const f=D.mz.find(f=>f.sm===sm);if(f){st.mark=f.lp;fitBB(f.bb,40);inspect({k:"m",i:D.mz.indexOf(f)},f.lp[0],f.lp[1]);draw();if(m[3])say("El visor no tiene parcelas: te muestro la manzana "+sm)}else say("No encontré la manzana "+sm);return}
   if(m=q.match(/^(.+?)\s+(?:y|e|esq\.?|esquina)\s+(.+)$/i)){const A=streetFeats(m[1]),B=streetFeats(m[2]);if(A.length&&B.length){let best=null;
       const ends=f=>f.parts.flatMap(p=>[[p[0],p[1]],[p[p.length-2],p[p.length-1]]]);const eb=B.flatMap(ends);
       for(const f of A)for(const [x,y] of ends(f))for(const [u,v] of eb){const d=Math.hypot(x-u,y-v);if(!best||d<best.d)best={d,x:(x+u)/2,y:(y+v)/2}}
@@ -622,7 +622,7 @@ $("#searchForm").addEventListener("submit",e=>{e.preventDefault();if(!D.ready)re
       const bb=bboxOf(fs.flatMap(f=>f.parts));fitBB(bb);say("Esa altura no figura en los ejes: te muestro la calle completa");return}}
   const fs=streetFeats(q);if(fs.length){const bb=bboxOf(fs.flatMap(f=>f.parts));fitBB(bb);const n=[...new Set(fs.map(f=>f.name))];say(n.slice(0,3).join(" · ")+(n.length>3?" …":""));return}
   const r=st.tr.find(r=>norm(r.calle).includes(norm(q)));if(r){showTab("tr");select("tr",r.id,true);return}
-  say("Sin resultados para «"+q+"»");});
+  say("Sin resultados para «"+q0+"»");});
 
 /* ---------- GitHub storage (data/revision.json) ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -644,7 +644,8 @@ function refreshAfterRev(){pendUI();if(!D.ready)return;renderLists();if(st.sel){
 function pendUI(){const n=Object.keys(st.pendN||{}).length+Object.keys(st.pending).length+Object.keys(st.pendL||{}).length+Object.keys(st.pendT||{}).length;$("#pendN").textContent=n;$("#pendN").hidden=!n;const ro=$("#roNote");
   if(!(cfg.token&&cfg.owner&&cfg.repo)){ro.hidden=false;ro.textContent=n?`Tenés ${n} cambio(s) guardados solo en este navegador. Configurá el token en ⚙ para publicarlas, o descargá revision.json desde ⚙ y subilo al repositorio.`:"Podés ver todo. Para publicar revisiones en el repositorio, configurá tu nombre y tu token de GitHub en ⚙."}
   else{ro.hidden=!n;ro.textContent=n?`${n} cambio(s) sin publicar: tocá «Guardar en GitHub».`:""}}
-async function reload(quiet){try{const {data}=await fetchRemote();applyRemote(data);if(!quiet)say("Revisiones y ediciones actualizadas")}catch(e){applyRemote({items:st.remote,lineas:st.remL,tramos:st.remT});say(e.message)}}
+async function reload(quiet){try{const {data}=await fetchRemote();applyRemote(data);if(!quiet)say("Revisiones y ediciones actualizadas")}catch(e){let pub=null;try{const r=await fetch("data/revision.json?t="+Date.now(),{cache:"no-store"});if(r.ok)pub=await r.json()}catch(_){}
+  applyRemote(pub||{items:st.remote,lineas:st.remL,tramos:st.remT,notas:st.remN});say(e.message+(pub?" Mientras tanto se muestra lo publicado en el sitio.":""))}}
 let publishing=false;
 async function publish(){if(publishing)return;const ids=Object.keys(st.pending),kL=Object.keys(st.pendL),kT=Object.keys(st.pendT),kN=Object.keys(st.pendN);if(!ids.length&&!kL.length&&!kT.length&&!kN.length){say("No hay cambios pendientes de publicar");return}
   if(!cfg.owner||!cfg.repo||!cfg.token){openCfg("Completá el repositorio y el token para publicar.");return}
@@ -1000,7 +1001,7 @@ function msSnap(x,y){if(!$("#msSnap").checked)return {p:[x,y]};const t=T(),tol=1
 function pickLine(x,y){const t=T(),tol=10/t.s,bb=[x-tol,y-tol,x+tol,y+tol];let best=null,bd=tol;
   eachCand(bb,(parts,k,lab)=>{for(const p of parts)for(let i=2;i<p.length;i+=2){const r=nearSeg(x,y,p[i-2],p[i-1],p[i],p[i+1]);if(r[2]<bd){bd=r[2];best={parts,k,lab,p:[r[0],r[1]]}}}});return best}
 function nearestOn(parts,x,y){let b=null;for(const p of parts)for(let i=2;i<p.length;i+=2){const r=nearSeg(x,y,p[i-2],p[i-1],p[i],p[i+1]);if(!b||r[2]<b[2])b=r}return b}
-function segX(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-12)return null;const qp=[c[0]-a[0],c[1]-a[1]],t=(qp[0]*s[1]-qp[1]*s[0])/den,u=(qp[0]*r[1]-qp[1]*r[0])/den;return t>=0&&t<=1&&u>=0&&u<=1?t:null}
+function segXp(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-12)return null;const qp=[c[0]-a[0],c[1]-a[1]],t=(qp[0]*s[1]-qp[1]*s[0])/den,u=(qp[0]*r[1]-qp[1]*r[0])/den;return t>=0&&t<=1&&u>=0&&u<=1?t:null}
 const HINT={dist:"Clic para agregar puntos (con imán). Doble clic o «Terminar» para cerrar la medición. Retroceso borra el último punto.",
   perp:"1) Clic sobre la línea de referencia (lineas07, eje o frente de manzana). 2) Clic sobre otra línea o en un punto: mide la distancia perpendicular. Podés seguir haciendo clic para medir en otros lugares.",
   ancho:"Clic en medio de la calzada: mide el ancho entre los frentes de manzana (líneas oficiales) y la distancia a las líneas de lineas07 y al eje que cruza.",
@@ -1035,10 +1036,10 @@ function msClick(x,y){const k=MS.tool;
     if(A.d<1e-6){say("Hacé clic en la calzada, no sobre la línea oficial.");return}
     let n=A.u<=0.001||A.u>=0.999?[x-A.p[0],y-A.p[1]]:[-A.dir[1],A.dir[0]];const ln=Math.hypot(n[0],n[1]);n=[n[0]/ln,n[1]/ln];if((x-A.p[0])*n[0]+(y-A.p[1])*n[1]<0)n=[-n[0],-n[1]];
     const L2=200,E=[A.p[0]+n[0]*L2,A.p[1]+n[1]*L2],bb2=[Math.min(A.p[0],E[0])-1,Math.min(A.p[1],E[1])-1,Math.max(A.p[0],E[0])+1,Math.max(A.p[1],E[1])+1];let tB=null;
-    let mzB="";stamp++;query(D.mzG,D.mz,bb2,stamp,f=>{for(const r of ringsOf(f))for(let i=2;i<r.length;i+=2){const t=segX(A.p,E,[r[i-2],r[i-1]],[r[i],r[i+1]]);if(t!==null&&t*L2>0.3&&(tB===null||t<tB)){tB=t;mzB=f.sm}}});
+    let mzB="";stamp++;query(D.mzG,D.mz,bb2,stamp,f=>{for(const r of ringsOf(f))for(let i=2;i<r.length;i+=2){const t=segXp(A.p,E,[r[i-2],r[i-1]],[r[i],r[i+1]]);if(t!==null&&t*L2>0.3&&(tB===null||t<tB)){tB=t;mzB=f.sm}}});
     if(tB===null){say("No encontré el frente de manzana de enfrente (puede ser una plaza, vía o borde de la Ciudad).");return}
     const B=[A.p[0]+(E[0]-A.p[0])*tB,A.p[1]+(E[1]-A.p[1])*tB],cuts=[],EXT=45,P0=[A.p[0]-n[0]*EXT,A.p[1]-n[1]*EXT],P1=[B[0]+n[0]*EXT,B[1]+n[1]*EXT],LAB=Math.hypot(B[0]-A.p[0],B[1]-A.p[1]);
-    const add=(parts,lab,eje)=>{for(const p of parts)for(let i=2;i<p.length;i+=2){const t=segX(P0,P1,[p[i-2],p[i-1]],[p[i],p[i+1]]);if(t===null)continue;const q=[P0[0]+(P1[0]-P0[0])*t,P0[1]+(P1[1]-P0[1])*t],along=t*(LAB+2*EXT)-EXT;
+    const add=(parts,lab,eje)=>{for(const p of parts)for(let i=2;i<p.length;i+=2){const t=segXp(P0,P1,[p[i-2],p[i-1]],[p[i],p[i+1]]);if(t===null)continue;const q=[P0[0]+(P1[0]-P0[0])*t,P0[1]+(P1[1]-P0[1])*t],along=t*(LAB+2*EXT)-EXT;
       if(eje&&(along<0||along>LAB))continue;
       const w=along<0?{d:dPG(A.p,q),dn:"dentro de la manzana "+A.f.sm}:along>LAB?{d:dPG(B,q),dn:"dentro de la manzana "+mzB}:{d:Math.min(dPG(A.p,q),dPG(B,q)),dn:"en la calzada"};
       cuts.push(Object.assign({p:q,lab,along},w))}};
