@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T22:10:13.974Z",
+ "actualizado": "2026-12-21T23:22:44.590Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -907,7 +907,156 @@
    "hist": []
   }
  },
- "lineas": {},
+ "lineas": {
+  "nmxxwh7bu68b": {
+   "nueva": true,
+   "g": [
+    [
+     [
+      23673.556,
+      75507.847
+     ],
+     [
+      23700.858,
+      75553.725
+     ]
+    ]
+   ],
+   "a": {
+    "FeatId1": 0,
+    "ID_PARCELA": 0,
+    "SMP": "",
+    "SECCION": "",
+    "MANZANA": "",
+    "PARCELA": "",
+    "TIPO": "Apertura de calle",
+    "NRO_ORD": "Ordenanza Nro. 23475/1968.",
+    "OBS": "VERIFICADO",
+    "PLANO": "",
+    "TEXTO": "Ordenanza N°23475/1968.Apertura de calle DARREGUEYRA desde AV. SANTA FE hasta JUNCAL./ Las parcelas frentistas a la calle DARREGUEYRA deberán en caso de obra nueva, solicitar Fijación de Línea Oficial."
+   },
+   "por": "Junior",
+   "fecha": "2026-12-21T23:22:41.370Z",
+   "hist": [
+    {
+     "accion": "Importada de darregueyra_2.dxf",
+     "por": "Junior",
+     "fecha": "2026-12-21T23:22:41.370Z"
+    }
+   ]
+  },
+  "nmxxwh7bvb1o": {
+   "nueva": true,
+   "g": [
+    [
+     [
+      23700.858,
+      75553.725
+     ],
+     [
+      23730.79,
+      75597.342
+     ]
+    ]
+   ],
+   "a": {
+    "FeatId1": 0,
+    "ID_PARCELA": 0,
+    "SMP": "",
+    "SECCION": "",
+    "MANZANA": "",
+    "PARCELA": "",
+    "TIPO": "Apertura de calle",
+    "NRO_ORD": "Ordenanza Nro. 23475/1968.",
+    "OBS": "VERIFICADO",
+    "PLANO": "",
+    "TEXTO": "Ordenanza N°23475/1968.Apertura de calle DARREGUEYRA desde AV. SANTA FE hasta JUNCAL./ Las parcelas frentistas a la calle DARREGUEYRA deberán en caso de obra nueva, solicitar Fijación de Línea Oficial."
+   },
+   "por": "Junior",
+   "fecha": "2026-12-21T23:22:41.370Z",
+   "hist": [
+    {
+     "accion": "Importada de darregueyra_2.dxf",
+     "por": "Junior",
+     "fecha": "2026-12-21T23:22:41.370Z"
+    }
+   ]
+  },
+  "nmxxwh7bwd95": {
+   "nueva": true,
+   "g": [
+    [
+     [
+      23659.817,
+      75518.617
+     ],
+     [
+      23686.269,
+      75563.065
+     ]
+    ]
+   ],
+   "a": {
+    "FeatId1": 0,
+    "ID_PARCELA": 0,
+    "SMP": "",
+    "SECCION": "",
+    "MANZANA": "",
+    "PARCELA": "",
+    "TIPO": "Apertura de calle",
+    "NRO_ORD": "Ordenanza Nro. 23475/1968.",
+    "OBS": "VERIFICADO",
+    "PLANO": "",
+    "TEXTO": "Ordenanza N°23475/1968.Apertura de calle DARREGUEYRA desde AV. SANTA FE hasta JUNCAL./ Las parcelas frentistas a la calle DARREGUEYRA deberán en caso de obra nueva, solicitar Fijación de Línea Oficial."
+   },
+   "por": "Junior",
+   "fecha": "2026-12-21T23:22:41.370Z",
+   "hist": [
+    {
+     "accion": "Importada de darregueyra_2.dxf",
+     "por": "Junior",
+     "fecha": "2026-12-21T23:22:41.370Z"
+    }
+   ]
+  },
+  "nmxxwh7bx4w5": {
+   "nueva": true,
+   "g": [
+    [
+     [
+      23686.269,
+      75563.065
+     ],
+     [
+      23716.77,
+      75607.523
+     ]
+    ]
+   ],
+   "a": {
+    "FeatId1": 0,
+    "ID_PARCELA": 0,
+    "SMP": "",
+    "SECCION": "",
+    "MANZANA": "",
+    "PARCELA": "",
+    "TIPO": "Apertura de calle",
+    "NRO_ORD": "Ordenanza Nro. 23475/1968.",
+    "OBS": "VERIFICADO",
+    "PLANO": "",
+    "TEXTO": "Ordenanza N°23475/1968.Apertura de calle DARREGUEYRA desde AV. SANTA FE hasta JUNCAL./ Las parcelas frentistas a la calle DARREGUEYRA deberán en caso de obra nueva, solicitar Fijación de Línea Oficial."
+   },
+   "por": "Junior",
+   "fecha": "2026-12-21T23:22:41.370Z",
+   "hist": [
+    {
+     "accion": "Importada de darregueyra_2.dxf",
+     "por": "Junior",
+     "fecha": "2026-12-21T23:22:41.370Z"
+    }
+   ]
+  }
+ },
  "tramos": {
   "CUR-093": {
    "g": [
