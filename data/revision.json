@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T21:25:20.314Z",
+ "actualizado": "2026-12-21T21:36:59.753Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -876,6 +876,16 @@
      "fecha": "2026-12-21T21:19:51.511Z"
     }
    ]
+  },
+  "SR-018": {
+   "resultado": "Mantener (otra norma)",
+   "obs": "",
+   "norma": "Ordenanza N° 36089/90 - BM 16377",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T21:36:59.363Z",
+   "kind": "sr",
+   "hist": []
   }
  },
  "lineas": {},
