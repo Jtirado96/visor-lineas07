@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T21:36:59.753Z",
+ "actualizado": "2026-12-21T21:37:11.574Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -879,13 +879,22 @@
   },
   "SR-018": {
    "resultado": "Mantener (otra norma)",
-   "obs": "",
+   "obs": "http://ssplan.buenosaires.gob.ar/planos_indices/imagenes/pi/SECCION083/PI-083-261-V0.pdf",
    "norma": "Ordenanza N° 36089/90 - BM 16377",
    "link": "",
    "por": "Junior",
-   "fecha": "2026-12-21T21:36:59.363Z",
+   "fecha": "2026-12-21T21:37:11.163Z",
    "kind": "sr",
-   "hist": []
+   "hist": [
+    {
+     "resultado": "Mantener (otra norma)",
+     "obs": "",
+     "norma": "Ordenanza N° 36089/90 - BM 16377",
+     "link": "",
+     "por": "Junior",
+     "fecha": "2026-12-21T21:36:59.363Z"
+    }
+   ]
   }
  },
  "lineas": {},
