@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T21:11:59.685Z",
+ "actualizado": "2026-12-21T21:12:18.711Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -785,6 +785,16 @@
    "link": "",
    "por": "Junior",
    "fecha": "2026-12-21T21:11:23.736Z",
+   "kind": "tr",
+   "hist": []
+  },
+  "CUR-012": {
+   "resultado": "Correcto",
+   "obs": "",
+   "norma": "",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T21:12:18.368Z",
    "kind": "tr",
    "hist": []
   }
