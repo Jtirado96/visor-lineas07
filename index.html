@@ -107,6 +107,17 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
 .layers h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .lg{display:grid;gap:5px}
 .lg label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.dd{border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.dd>summary{list-style:none;cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:600}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.dd[open]>summary::before{transform:rotate(90deg)}
+.dd .dds{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.dd .dds.on{color:var(--accent)}
+.dd>.lg,.dd>.ddact,.dd>.note{padding:0 10px 8px}
+.ddact{font-size:12px}
+.lg .sub{padding-left:22px}
+.lg .grp{font-size:12px;color:var(--muted);margin-top:4px}
 .sw{width:22px;height:0;border-top:3px solid;display:inline-block;flex:none}
 .swf{width:16px;height:12px;border:1px solid var(--block-edge);display:inline-block;flex:none;border-radius:2px}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;width:max-content}
@@ -243,8 +254,8 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
       <div class="tabpane" id="pane-ly" hidden>
         <div class="layers">
           <div>
-            <h4>Mapa base</h4>
-            <div class="lg" id="lgBase"></div>
+            <details class="dd" id="ddBase"><summary><span class="ddt">Mapa base</span><span class="dds" id="sumBase"></span></summary>
+            <div class="lg" id="lgBase"></div></details>
           </div>
           <div>
             <h4>Tramos del CUR</h4>
@@ -258,10 +269,13 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
           </div>
           <div>
             <h4>lineas07</h4>
-            <div class="lg" id="lgL07"></div>
-            <h4 class="x" style="margin-top:10px;display:flex;justify-content:space-between;align-items:baseline">Filtrar por OBS <span style="text-transform:none;letter-spacing:0;font-size:12px"><a href="#" id="obsAll">todas</a> · <a href="#" id="obsEst">solo en estudio</a></span></h4>
+            <details class="dd" id="ddL07"><summary><span class="ddt">Tipos de línea</span><span class="dds" id="sumL07"></span></summary>
+            <div class="ddact"><a href="#" id="l07All">todos</a> · <a href="#" id="l07None">ninguno</a></div>
+            <div class="lg" id="lgL07"></div></details>
+            <details class="dd" id="ddObs"><summary><span class="ddt">Filtrar por OBS</span><span class="dds" id="sumObs"></span></summary>
+            <div class="ddact"><a href="#" id="obsAll">todas</a> · <a href="#" id="obsEst">solo en estudio</a> · <a href="#" id="obsVer">solo verificado</a></div>
             <div class="lg" id="lgObs"></div>
-            <p class="note" id="obsNote" style="margin:4px 0 0"></p>
+            <p class="note" id="obsNote" style="margin:4px 0 0"></p></details>
           </div>
           <div>
             <h4>Cartografía</h4>
@@ -323,7 +337,7 @@ const estKind=e=>e==="Completa"?"k-ok":e.startsWith("Completa en")?"k-info":e.st
 const estShort=e=>e.startsWith("Completa en")?"Un solo lado":e.startsWith("Cargada (")?"Cargada, verificar":e.startsWith("Cargada con")?"Otro tipo":e.startsWith("Hay")?"Lejos del tramo":e.startsWith("Sin tramo")?"Sin tramo":e.startsWith("No está")?"No está":e;
 
 /* ---------- state ---------- */
-const st={obsOff:new Set(),base:"ign_gris",pending:{},remote:{},tr:[],sr:[],trById:{},srById:{},rev:{},hist:[],sel:null,selKind:null,colorBy:"estado",ly:{tr:true,ejes:true,mz:true,sec:true,ctx:true,l07:{}},canWrite:null,db:null,user:null,me:null,fid2tr:{},fid2sr:{},hl:new Set(),mark:null};
+const st={subOff:new Set(),obsOff:new Set(),base:"ign_gris",pending:{},remote:{},tr:[],sr:[],trById:{},srById:{},rev:{},hist:[],sel:null,selKind:null,colorBy:"estado",ly:{tr:true,ejes:true,mz:true,sec:true,ctx:true,l07:{}},canWrite:null,db:null,user:null,me:null,fid2tr:{},fid2sr:{},hl:new Set(),mark:null};
 const D={};
 
 /* ---------- colors from tokens ---------- */
@@ -335,7 +349,9 @@ readColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{readColors();draw()});
 new MutationObserver(()=>{readColors();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 const famOf=t=>{t=(t||"").toLowerCase();if(t.includes("particularizada"))return"part";if(t.includes("apertura"))return"aper";if(t.includes("afectaci"))return"afec";if(t.includes("servidumbre"))return"serv";if(t.includes("rectificaci"))return"rect";return"otro"};
-const FAMS=[["part","Línea particularizada"],["afec","Línea de afectación"],["aper","Apertura de calle"],["serv","Servidumbres"],["rect","Línea de rectificación"],["otro","Recova, retiros y otros"]];
+const FAMS=[["part","Línea particularizada"],["afec","Línea de afectación"],["aper","Apertura de calle"],["serv","Servidumbres"],["rect","Línea de rectificación"],["otro","Otros tipos"]];
+const SUBCOL=["#76828e","#a1662f","#0f8b8d","#b8860b","#5b6abf","#c0392b","#2e7d32","#8e44ad","#d35400","#16a085","#7f8c8d","#e67e22"];
+const subOf=t=>{t=String(t||"").trim().replace(/\.+$/,"");return t?t.charAt(0).toUpperCase()+t.slice(1):"(sin tipo)"};
 FAMS.forEach(([k])=>st.ly.l07[k]=true);
 const estColor=e=>{const k=estKind(e);return k==="k-ok"?C.ok:k==="k-info"?C.info:k==="k-bad"?C.bad:k==="k-na"?C.na:C.warn};
 const revColor=v=>{const k=revKind(v);return k==="k-ok"?C.ok:k==="k-bad"?C.bad:k==="k-na"?C.na:k==="k-warn"?C.warn:C.muted};
@@ -378,7 +394,7 @@ const BASES=[
   ["foto1940","Fotografía aérea 1940 (GCBA)",USIG("fotografias_aereas_1940_caba"),{maxNativeZoom:18,bounds:CABA_BB,attribution:ATT_USIG}],
   ["none","Sin mapa base (solo capas propias)",null,{}]];
 let baseLayer=null;
-function setBase(k){if(!BASES.some(b=>b[0]===k))k="ign_gris";st.base=k;try{localStorage.setItem("l07base",k)}catch(e){}
+function setBase(k){if(!BASES.some(b=>b[0]===k))k="ign_gris";st.base=k;{const sb=document.getElementById("sumBase");if(sb)sb.textContent=BASES.find(b=>b[0]===k)[1]}try{localStorage.setItem("l07base",k)}catch(e){}
   if(baseLayer){map.removeLayer(baseLayer);baseLayer=null}const b=BASES.find(b=>b[0]===k);
   if(b[2]){baseLayer=L.tileLayer(b[2],Object.assign({maxZoom:21},b[3])).addTo(map);let errs=0,oks=0;
     baseLayer.on("tileload",()=>oks++);baseLayer.on("tileerror",()=>{errs++;if(errs===6&&!oks)say(`No se pudieron cargar las teselas de «${b[1]}». Puede ser un problema del servidor o de la red; probá con otro mapa base.`)})}
@@ -427,6 +443,8 @@ function render(){
   // lineas07
   {stamp++;const by={part:[],afec:[],aper:[],serv:[],rect:[],otro:[]};query(D.lG,D.l,bb,stamp,f=>{if(l07Vis(f))by[f.fam].push(f)});
     const w=Math.max(1.3,Math.min(3,s*4));
+    if(by.otro.length&&st.subCol){const g=new Map();for(const f of by.otro){const c=st.subCol.get(subOf(f.tipo))||C.otro;(g.get(c)||g.set(c,[]).get(c)).push(f)}by.otro=[];
+      for(const [c,arr] of g){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const f of arr)if(!f.baja)for(const p of f.parts)pathLine(p,t);ctx.stroke();ctx.setLineDash([3,4]);ctx.globalAlpha=0.6;ctx.beginPath();for(const f of arr)if(f.baja)for(const p of f.parts)pathLine(p,t);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}}
     for(const [k] of FAMS){const arr=by[k];if(!arr.length)continue;ctx.strokeStyle=C[k];ctx.lineWidth=w;ctx.beginPath();for(const f of arr)if(!f.baja)for(const p of f.parts)pathLine(p,t);ctx.stroke();
       ctx.setLineDash([3,4]);ctx.globalAlpha=0.6;ctx.beginPath();for(const f of arr)if(f.baja)for(const p of f.parts)pathLine(p,t);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}}
   // highlight
@@ -511,27 +529,38 @@ load().catch(err=>{$("#loading").textContent="No se pudieron cargar las capas ("
 
 /* ---------- legends / layer toggles ---------- */
 function buildLegends(){
-  const cnt={};D.l.forEach(f=>cnt[f.fam]=(cnt[f.fam]||0)+1);
-  $("#lgL07").innerHTML=FAMS.map(([k,n])=>`<label><input type="checkbox" data-fam="${k}" ${st.ly.l07[k]?"checked":""}><span class="sw" style="border-color:var(--c-${k})"></span>${n} <span class="note">${cnt[k]||0}</span></label>`).join("");
-  $("#lgL07").onchange=e=>{const k=e.target.dataset.fam;if(k){st.ly.l07[k]=e.target.checked;draw()}};
+  buildL07();
+  $("#lgL07").onchange=e=>{const k=e.target.dataset.fam,u=e.target.dataset.sub;if(k){st.ly.l07[k]=e.target.checked;if(k==="otro"&&e.target.checked&&st.subCol&&[...st.subCol.keys()].every(x=>st.subOff.has(x)))st.subOff.clear()}
+    else if(u!==undefined){e.target.checked?st.subOff.delete(u):st.subOff.add(u);if(e.target.checked)st.ly.l07.otro=true}buildL07();draw()};
+  $("#l07All").onclick=e=>{e.preventDefault();for(const [k] of FAMS)st.ly.l07[k]=true;st.subOff.clear();buildL07();draw()};
+  $("#l07None").onclick=e=>{e.preventDefault();for(const [k] of FAMS)st.ly.l07[k]=false;buildL07();draw()};
   legendTr();}
+function buildL07(){const cnt={},sc={};D.l.forEach(f=>{cnt[f.fam]=(cnt[f.fam]||0)+1;if(f.fam==="otro"){const u=subOf(f.tipo);sc[u]=(sc[u]||0)+1}});
+  const subs=Object.keys(sc).sort((a,b)=>a==="(sin tipo)"?1:b==="(sin tipo)"?-1:sc[b]-sc[a]);st.subCol=new Map(subs.map((u,i)=>[u,SUBCOL[i%SUBCOL.length]]));
+  $("#lgL07").innerHTML=FAMS.filter(([k])=>k!=="otro").map(([k,n])=>`<label><input type="checkbox" data-fam="${k}" ${st.ly.l07[k]?"checked":""}><span class="sw" style="border-color:var(--c-${k})"></span>${n} <span class="note">${cnt[k]||0}</span></label>`).join("")
+   +`<label class="grp"><input type="checkbox" data-fam="otro" ${st.ly.l07.otro?"checked":""}>Otros tipos <span class="note">${cnt.otro||0}</span></label>`
+   +subs.map(u=>`<label class="sub"><input type="checkbox" data-sub="${esc(u)}" ${st.ly.l07.otro&&!st.subOff.has(u)?"checked":""} ${st.ly.l07.otro?"":"disabled"}><span class="sw" style="border-color:${st.subCol.get(u)}"></span>${esc(u)} <span class="note">${sc[u]}</span></label>`).join("");
+  const nF=FAMS.filter(([k])=>k!=="otro"&&st.ly.l07[k]).length,nS=st.ly.l07.otro?subs.filter(u=>!st.subOff.has(u)).length:0,all=nF===5&&nS===subs.length;
+  const el=$("#sumL07");el.textContent=all?"todos visibles":`${nF+nS} de ${5+subs.length} visibles`;el.classList.toggle("on",!all)}
 const OBS_OTROS="Otros textos";
-function obsKey(f){const v=String((f.A&&f.A.OBS)||"").trim();return !v?"(vacío)":v.length>40?OBS_OTROS:v.toUpperCase()}
-function l07Vis(f){return st.ly.l07[f.fam]&&!st.obsOff.has(obsKey(f))}
-function buildObs(){const el=$("#lgObs");if(!el||!D.ready)return;const cnt={};D.l.forEach(f=>{const k=obsKey(f);cnt[k]=(cnt[k]||0)+1});
+function obsKey(f){const v=String((f.A&&f.A.OBS)||"").trim();if(!v)return"(vacío)";if(v.length>40)return OBS_OTROS;return v.toUpperCase().replace(/\s+/g," ").replace(/^VERIDICADO/,"VERIFICADO")}
+function l07Vis(f){return st.ly.l07[f.fam]&&!(f.fam==="otro"&&st.subOff.has(subOf(f.tipo)))&&!st.obsOff.has(obsKey(f))}
+function buildObs(){const el=$("#lgObs");if(!el||!D.ready)return;{const ks=[...new Set(D.l.map(obsKey))],on=ks.filter(k=>!st.obsOff.has(k)),sm=$("#sumObs");sm.textContent=!st.obsOff.size?"todas":on.length?on.join(", "):"ninguna";sm.classList.toggle("on",st.obsOff.size>0);sm.title=sm.textContent}const cnt={};D.l.forEach(f=>{const k=obsKey(f);cnt[k]=(cnt[k]||0)+1});
   const keys=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   el.innerHTML=keys.map(k=>`<label><input type="checkbox" data-obs="${esc(k)}" ${st.obsOff.has(k)?"":"checked"}>${esc(k)} <span class="note">${cnt[k]}</span></label>`).join("");
   const off=keys.filter(k=>st.obsOff.has(k)).reduce((a,k)=>a+cnt[k],0);$("#obsNote").textContent=off?`Ocultas por OBS: ${off} líneas. El filtro también aplica al clic sobre el mapa.`:"";}
 function setObsOff(keys){st.obsOff=new Set(keys);LS.set("l07obsOff",[...st.obsOff]);buildObs();renderLists();draw()}
 function lineObsOk(fid){const i=D.lByFid.get(fid);const f=i===undefined?null:D.l[i];return !!f&&!f.baja&&!st.obsOff.has(obsKey(f))}
-function trObsOk(r){if(!st.obsOff.size)return true;const fids=cvOf(r).fids||[];if(!fids.length)return !!st.obsSinL;return fids.some(lineObsOk)}
+function trObsOk(r){if(!st.obsOff.size)return true;const fids=(cvOf(r).fids||[]).filter(f=>{const i=D.lByFid.get(f);return i!==undefined&&!D.l[i].baja});if(!fids.length)return !!st.obsSinL;return st.obsAll?fids.every(lineObsOk):fids.some(lineObsOk)}
 function obsBar(nShown,nTot){const el=$("#obsTr");if(!st.obsOff.size){el.hidden=true;return}
   const on=[...new Set(D.l.map(obsKey))].filter(k=>!st.obsOff.has(k));
-  el.hidden=false;el.innerHTML=`<div><b>Filtro OBS activo:</b> ${esc(on.join(", ")||"ninguna OBS")}. Se muestran ${nShown} de ${nTot} tramos: los que tienen líneas vinculadas con esa OBS. <a href="#" id="obsClr">Quitar filtro</a></div>
+  el.hidden=false;el.innerHTML=`<div><b>Filtro OBS activo:</b> ${esc(on.join(", ")||"ninguna OBS")}. Se muestran ${nShown} de ${nTot} tramos. <a href="#" id="obsClr">Quitar filtro</a></div>
+  <label>Mostrar los tramos que tienen <select id="obsAllSel"><option value="0" ${st.obsAll?"":"selected"}>al menos una línea</option><option value="1" ${st.obsAll?"selected":""}>todas sus líneas</option></select> con esa OBS</label>
   <label><input type="checkbox" id="obsSinL" ${st.obsSinL?"checked":""}> Incluir también los tramos sin líneas en lineas07</label>`;
-  $("#obsClr").onclick=e=>{e.preventDefault();setObsOff([])};$("#obsSinL").onchange=e=>{st.obsSinL=e.target.checked;LS.set("l07obsSinL",st.obsSinL);renderLists();draw()}}
+  $("#obsClr").onclick=e=>{e.preventDefault();setObsOff([])};$("#obsAllSel").onchange=e=>{st.obsAll=e.target.value==="1";LS.set("l07obsAll",st.obsAll);renderLists();draw()};$("#obsSinL").onchange=e=>{st.obsSinL=e.target.checked;LS.set("l07obsSinL",st.obsSinL);renderLists();draw()}}
 $("#lgObs").addEventListener("change",e=>{const k=e.target.dataset.obs;if(k===undefined)return;const o=new Set(st.obsOff);e.target.checked?o.delete(k):o.add(k);setObsOff([...o])});
 $("#obsAll").addEventListener("click",e=>{e.preventDefault();setObsOff([])});
+$("#obsVer").addEventListener("click",e=>{e.preventDefault();const ks=new Set(D.l.map(obsKey));setObsOff([...ks].filter(k=>k!=="VERIFICADO"))});
 $("#obsEst").addEventListener("click",e=>{e.preventDefault();const ks=new Set(D.l.map(obsKey));setObsOff([...ks].filter(k=>!k.startsWith("EN ESTUDIO")))});
 function legendTr(){const items=st.colorBy==="estado"?[["Completa","Completa"],["Completa en un solo lado","Un solo lado"],["Cargada (verificar extensión)","Cargada, verificar / parcial"],["No está en lineas07","No está en lineas07"],["Sin tramo (revisión manual)","Sin tramo u otro tipo"]].map(([e,n])=>[estColor(e),n]):REV_TR.map(v=>[revColor(v),v]);
   $("#lgTr").innerHTML=items.map(([c,n])=>`<label style="cursor:default"><span class="sw" style="border-color:${c};border-top-width:6px;opacity:.75"></span>${esc(n)}</label>`).join("")}
@@ -551,10 +580,11 @@ const revOf=id=>st.rev[id]?.resultado||(id.startsWith("SR")?REV_SR[0]:REV_TR[0])
 function renderLists(){
   const fc=$("#fCuadro").value,fe=$("#fEstado").value,fr=$("#fRev").value,ft=norm($("#fTxt").value);
   const rows=st.tr.filter(r=>trObsOk(r)&&(!fc||r.cuadro===fc)&&(!fe||estShort(est(r))===fe)&&(!fr||revOf(r.id)===fr)&&(!ft||norm(r.id+" "+r.calle+" "+r.desde+" "+r.hasta).includes(ft)));
-  obsBar(rows.length,st.tr.length);
+  obsBar(rows.length,st.tr.length);$("#nTr").textContent=rows.length<st.tr.length?`${rows.length}/${st.tr.length}`:st.tr.length;
   $("#listTr").innerHTML=rows.length?rows.map(r=>`<div class="row${st.selKind==="tr"&&st.sel===r.id?" sel":""}" data-id="${r.id}" tabindex="0" role="button"><span class="id">${r.id}</span><span class="t">${esc(r.calle)}</span><span class="cu">${r.cuadro}</span><span class="s">${esc(r.desde)} – ${esc(r.hasta)}</span><span class="chips"><span class="chip ${estKind(est(r))}">${esc(estShort(est(r)))}</span>${r.manual?'<span class="chip k-man">manual</span>':""}${r.edited?'<span class="chip k-man">trazado editado</span>':""}<span class="chip ${revKind(revOf(r.id))}">${esc(revOf(r.id))}</span></span></div>`).join(""):'<div class="empty">Ningún tramo coincide con los filtros.</div>';
   const ff=$("#fFam").value,frs=$("#fRevSr").value,fts=norm($("#fTxtSr").value);
-  const srs=st.sr.filter(r=>(!st.obsOff.size||(r.fids||[]).some(lineObsOk))&&(!ff||r.familia===ff)&&(!frs||revOf(r.id)===frs)&&(!fts||norm(r.id+" "+r.calle+" "+r.smp+" "+r.texto+" "+r.tipo).includes(fts)));
+  const srs=st.sr.filter(r=>(!st.obsOff.size||(st.obsAll?(r.fids||[]).every(lineObsOk):(r.fids||[]).some(lineObsOk)))&&(!ff||r.familia===ff)&&(!frs||revOf(r.id)===frs)&&(!fts||norm(r.id+" "+r.calle+" "+r.smp+" "+r.texto+" "+r.tipo).includes(fts)));
+  $("#nSr").textContent=srs.length<st.sr.length?`${srs.length}/${st.sr.length}`:st.sr.length;
   $("#listSr").innerHTML=srs.length?srs.map(r=>`<div class="row${st.selKind==="sr"&&st.sel===r.id?" sel":""}" data-id="${r.id}" tabindex="0" role="button"><span class="id">${r.id}</span><span class="t">${esc(srTitle(r))}</span><span class="cu">${r.n} lín.</span><span class="s">${esc(r.familia)}${r.desde?" · "+esc(r.desde)+" – "+esc(r.hasta):""}${r.calle?"":" · SMP "+esc(r.smp.slice(0,60))}</span><span class="chips"><span class="chip ${revKind(revOf(r.id))}">${esc(revOf(r.id))}</span>${r.en_cuadro?'<span class="chip k-info">Calle del cuadro, fuera del tramo</span>':""}</span></div>`).join(""):'<div class="empty">Ninguna línea coincide con los filtros.</div>';
   progress();
 }
@@ -628,7 +658,7 @@ $("#searchForm").addEventListener("submit",e=>{e.preventDefault();if(!D.ready)re
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({owner:"",repo:"",branch:"main",token:"",nombre:""},LS.get("l07cfg",{}));
 (function detect(){const h=location.hostname;if(h.endsWith(".github.io")){if(!cfg.owner)cfg.owner=h.split(".")[0];const seg=location.pathname.split("/").filter(Boolean)[0];if(seg&&!cfg.repo&&!/\.html?$/.test(seg))cfg.repo=seg}})();
-st.pending=LS.get("l07pending",{});st.obsOff=new Set(LS.get("l07obsOff",[]));st.obsSinL=LS.get("l07obsSinL",false);st.remote={};
+st.pending=LS.get("l07pending",{});st.obsOff=new Set(LS.get("l07obsOff",[]).map(k=>k.replace(/^VERIDICADO/,"VERIFICADO")));st.obsAll=LS.get("l07obsAll",false);st.obsSinL=LS.get("l07obsSinL",false);st.remote={};
 const b64e=str=>{const by=new TextEncoder().encode(str);let s="";for(let i=0;i<by.length;i+=0x8000)s+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(s)};
 const b64d=b=>{const bin=atob(b.replace(/\s/g,""));const by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)};
 const api=(path,opt={})=>fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path?"/"+path:""}`,Object.assign({},opt,{cache:"no-store",headers:Object.assign({Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cfg.token?{Authorization:"Bearer "+cfg.token}:{},opt.headers||{})}));
