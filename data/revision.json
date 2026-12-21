@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:48:51.471Z",
+ "actualizado": "2026-12-21T18:51:47.841Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -427,13 +427,21 @@
   },
   "CUR-050": {
    "resultado": "Falta cargar en lineas07",
-   "obs": "No hay traza de linea07, en CUR s/ DEC 17.526/51.",
+   "obs": "No hay traza de linea07, en CUR s/ DEC 17.526/51. La traza a dibujar geometricamente es incongruente.",
    "norma": "",
    "link": "",
    "por": "Junior",
-   "fecha": "2026-10-29T21:15:02.031Z",
+   "fecha": "2026-12-21T18:51:47.128Z",
    "kind": "tr",
    "hist": [
+    {
+     "resultado": "Falta cargar en lineas07",
+     "obs": "No hay traza de linea07, en CUR s/ DEC 17.526/51.",
+     "norma": "",
+     "link": "",
+     "por": "Junior",
+     "fecha": "2026-10-29T21:15:02.031Z"
+    },
     {
      "resultado": "Falta cargar en lineas07",
      "obs": "No hay traza de linea07, en CUR s/ DEC 17.526/51.",
