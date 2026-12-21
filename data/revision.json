@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:52:42.666Z",
+ "actualizado": "2026-12-21T18:53:57.106Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -657,6 +657,16 @@
      "fecha": "2026-12-21T18:48:18.017Z"
     }
    ]
+  },
+  "CUR-137": {
+   "resultado": "Correcto",
+   "obs": "Dispone la afectación a vía pública de la calle Villarroel en el tramo comprendido entre las calles Humboldt y Fitz Roy para darle continuidad vial bajo el viaducto del Ferrocarril General San Martín.",
+   "norma": "Ley 5975, B.O. 5392, 12/06/18",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T18:53:56.353Z",
+   "kind": "tr",
+   "hist": []
   }
  },
  "lineas": {},
