@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:48:12.802Z",
+ "actualizado": "2026-12-21T18:48:18.450Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -630,6 +630,16 @@
      "fecha": "2026-12-21T18:41:34.827Z"
     }
    ]
+  },
+  "CUR-125": {
+   "resultado": "Correcto",
+   "obs": "El Decreto N° 1.775/1946, dictado el 27 de marzo de 1946, aprobó la extensión y apertura del trazado de la calle Santa Magdalena en el tramo comprendido entre las calles Santo Domingo y Villarino (barrio de Barracas). • Ejecución física. Aunque la norma data de 1946, la apertura efectiva de ese tramo se materializó recién décadas más tarde (en 1981).\n• Estado en el Código Urbanístico. Al estar incluida en las planillas de afectaciones del Código vigente, define la Línea Oficial (L.O.) que rige para las parcelas frentistas entre Santo Domingo y Villarino.",
+   "norma": "Dec. N°1.775/1946",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T18:48:18.017Z",
+   "kind": "tr",
+   "hist": []
   }
  },
  "lineas": {},
