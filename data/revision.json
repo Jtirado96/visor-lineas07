@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:48:18.450Z",
+ "actualizado": "2026-12-21T18:48:46.413Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -2818,8 +2818,13 @@
   "CUR-125": {
    "estado_manual": "No está en lineas07",
    "por": "Junior",
-   "fecha": "2026-12-21T18:48:10.905Z",
+   "fecha": "2026-12-21T18:48:44.905Z",
    "hist": [
+    {
+     "accion": "Estado manual: No está en lineas07",
+     "por": "Junior",
+     "fecha": "2026-12-21T18:48:44.905Z"
+    },
     {
      "accion": "Estado manual: No está en lineas07",
      "por": "Junior",
