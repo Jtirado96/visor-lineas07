@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:30:06.325Z",
+ "actualizado": "2026-12-21T18:31:08.291Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -599,6 +599,16 @@
    "link": "https://boletinoficialpdf.buenosaires.gob.ar/util/imagen.php?idn=838241&idf=1",
    "por": "Junior",
    "fecha": "2026-11-17T15:01:43.212Z",
+   "kind": "tr",
+   "hist": []
+  },
+  "CUR-068": {
+   "resultado": "Correcto",
+   "obs": "Dispone la afectación a vía pública de sectores operativos ferroviarios para la apertura y continuidad de 17 calles tras las obras de elevación de viaductos. Se encuentra abierta.",
+   "norma": "Ley 5975, B.O. 5392, 12/06/18",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T18:31:07.557Z",
    "kind": "tr",
    "hist": []
   }
