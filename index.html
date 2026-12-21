@@ -77,6 +77,9 @@ main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:0}
 .detail{border-top:1px solid var(--line);max-height:58%;overflow:auto;background:var(--panel)}
 .detail-in{padding:12px}
 .detail h2{margin:0 0 2px;font-size:15px;text-wrap:balance}
+.dhead{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.dlh{display:flex;gap:4px;align-items:center;flex:none}
+.dlh .note{font-size:11.5px;margin-right:2px}
 .detail .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
 dl.kv{display:grid;grid-template-columns:132px 1fr;gap:3px 10px;margin:8px 0;font-size:12px}
 dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -603,14 +606,14 @@ const pct=v=>v==null?"—":Math.round(v*100)+"%";
 function covBar(label,v,col){return `<div class="cov"><span style="width:70px">${label}</span><span class="m"><i style="width:${v==null?0:Math.round(v*100)}%;background:${col}"></i></span><span class="mono" style="width:38px;text-align:right">${pct(v)}</span></div>`}
 function renderDetail(kind){const host=kind==="tr"?$("#detTr"):$("#detSr");const other=kind==="tr"?$("#detSr"):$("#detTr");other.hidden=true;const r=kind==="tr"?st.trById[st.sel]:st.srById[st.sel];if(!r){host.hidden=true;return}
   let h=`<div class="detail-in">`;
-  if(kind==="tr"){const c=cvOf(r),E=est(r);h+=`<h2>${esc(r.calle)}</h2><div class="sub"><span class="mono">${r.id}</span> · Cuadro ${r.cuadro} · ${esc(r.desde)} – ${esc(r.hasta)}</div><span class="chip ${estKind(E)}">${esc(E)}</span>${r.manual?` <span class="chip k-man">manual · calculado: ${esc(r.calc?r.calc.estado:r.estado)}</span>`:""}${r.calc?' <span class="chip k-man">recalculado en el visor</span>':""}
+  if(kind==="tr"){const c=cvOf(r),E=est(r);h+=`<div class="dhead"><h2>${esc(r.calle)}</h2><div class="dlh" role="group" aria-label="Descargar líneas"><span class="note">Descargar líneas</span><button class="btn sm" type="button" data-dl="tr" data-fmt="shp" data-id="${r.id}" title="Líneas de lineas07 de este elemento, en Shapefile (CABA-PG07)">.shp</button><button class="btn sm" type="button" data-dl="tr" data-fmt="dxf" data-id="${r.id}" title="Líneas de lineas07 de este elemento, en DXF (CABA-PG07)">.dxf</button></div></div><div class="sub"><span class="mono">${r.id}</span> · Cuadro ${r.cuadro} · ${esc(r.desde)} – ${esc(r.hasta)}</div><span class="chip ${estKind(E)}">${esc(E)}</span>${r.manual?` <span class="chip k-man">manual · calculado: ${esc(r.calc?r.calc.estado:r.estado)}</span>`:""}${r.calc?' <span class="chip k-man">recalculado en el visor</span>':""}
     ${covBar("Lado izq.",c.cov_izq,"var(--c-part)")}${covBar("Lado der.",c.cov_der,"var(--c-part)")}
     <dl class="kv">${r.dist!=null?`<dt>Dist. al eje / ancho</dt><dd>${r.dist} m / ${r.ancho} m</dd>`:r.ancho?`<dt>Ancho total</dt><dd>${r.ancho} m</dd>`:""}
     ${c.dist_izq!=null||c.dist_der!=null?`<dt>Dist. medida</dt><dd>izq. ${c.dist_izq??"—"} m · der. ${c.dist_der??"—"} m</dd>`:""}
     <dt>Norma (cuadro)</dt><dd>${esc(r.norma)}</dd>${c.control?`<dt>Control de ancho</dt><dd>${esc(c.control)}</dd>`:""}
     <dt>Líneas vinculadas</dt><dd>${(c.fids||[]).length} (resaltadas en el mapa)</dd>${c.tipos?`<dt>Tipos en la franja</dt><dd>${esc(c.tipos)}</dd>`:""}${c.obs?`<dt>OBS lineas07</dt><dd>${esc(c.obs)}</dd>`:""}
     ${c.smp?`<dt>SMP</dt><dd class="mono">${esc(c.smp)}</dd>`:""}<dt>Eje usado</dt><dd>${esc(r.eje||"—")}</dd><dt>Armado del tramo</dt><dd>${r.edited?"Editado a mano":esc(r.metodo||"—")}${(r.calc&&r.calc.largo)||r.largo?` · ${Math.round((r.calc&&r.calc.largo)||r.largo).toLocaleString("es-AR")} m`:""}</dd>${r.nota&&!r.edited?`<dt>Notas</dt><dd>${esc(r.nota)}</dd>`:""}</dl>${tramoEditBox(r)}`}
-  else{h+=`<h2>${esc(srTitle(r))}</h2><div class="sub"><span class="mono">${r.id}</span> · ${esc(r.familia)} · ${r.n} líneas · ${Math.round(r.largo).toLocaleString("es-AR")} m</div>
+  else{h+=`<div class="dhead"><h2>${esc(srTitle(r))}</h2><div class="dlh" role="group" aria-label="Descargar líneas"><span class="note">Descargar líneas</span><button class="btn sm" type="button" data-dl="sr" data-fmt="shp" data-id="${r.id}" title="Líneas de lineas07 de este elemento, en Shapefile (CABA-PG07)">.shp</button><button class="btn sm" type="button" data-dl="sr" data-fmt="dxf" data-id="${r.id}" title="Líneas de lineas07 de este elemento, en DXF (CABA-PG07)">.dxf</button></div></div><div class="sub"><span class="mono">${r.id}</span> · ${esc(r.familia)} · ${r.n} líneas · ${Math.round(r.largo).toLocaleString("es-AR")} m</div>
     <dl class="kv"><dt>TIPO</dt><dd>${esc(r.tipo)}</dd>${r.desde?`<dt>Tramo (TEXTO)</dt><dd>${esc(r.desde)} – ${esc(r.hasta)}</dd>`:""}<dt>¿Calle en el cuadro?</dt><dd>${r.en_cuadro?"Sí, pero la línea cae fuera del tramo calculado":"No"}</dd>${r.nro?`<dt>NRO_ORD</dt><dd>${esc(r.nro)}</dd>`:""}<dt>OBS</dt><dd>${esc(r.obs)}</dd><dt>SMP</dt><dd class="mono">${esc(r.smp||"—")}</dd><dt>TEXTO</dt><dd>${esc(r.texto||"—")}</dd></dl>${srIntBox(r)}`}
   const opts=kind==="tr"?REV_TR:REV_SR;const cur=st.rev[r.id]||{};const pend=!!st.pending[r.id];
   h+=`<div class="review"><label for="revSel">Resultado de la revisión<select id="revSel">${opts.map(o=>`<option ${revOf(r.id)===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
@@ -886,9 +889,9 @@ function attrForm(i,x,y,isNew){const f=D.l[i];if(!f)return;st.hl=new Set([i]);co
 function tramoEditBox(r){const te=r.tedit;const c=r.calc;
   return `<div class="editbox"><h4>Trazado y estado del tramo</h4>
   <div class="note">${r.edited?`Trazado editado por ${esc(te.por||"—")} el ${fmtD(te.fecha)}. El cruce con lineas07 se recalculó sobre este trazado.`:r.parts.length?"Trazado automático, armado sobre los ejes de calle.":"Este tramo no tiene trazado: dibujalo para poder compararlo con lineas07."}${c&&!r.edited?" El cruce se recalculó porque cambiaron líneas de lineas07 cercanas.":""}</div>
-  ${r.extra&&r.extra.length?`<div class="note">Incluye ${r.extra.length} línea(s) integradas desde ${Object.keys(r.tedit.sr).map(sid=>`<a href="#" data-gosr="${sid}">${sid}</a> <a href="#" data-unint="${sid}" title="Quitar la integración">(quitar)</a>`).join(", ")}. Se resaltan con las demás y se descargan con «Líneas vinculadas», pero no cambian la cobertura calculada.</div>`:""}
+  ${r.extra&&r.extra.length?`<div class="note">Incluye ${r.extra.length} línea(s) integradas desde ${Object.keys(r.tedit.sr).map(sid=>`<a href="#" data-gosr="${sid}">${sid}</a> <a href="#" data-unint="${sid}" title="Quitar la integración">(quitar)</a>`).join(", ")}. Se resaltan con las demás y se incluyen en «Descargar líneas», pero no cambian la cobertura calculada.</div>`:""}
   <div class="act">${r.parts.length?`<button class="btn" type="button" data-ed="edit">Editar trazado</button><button class="btn" type="button" data-ed="redraw">Dibujar de nuevo</button>`:`<button class="btn primary" type="button" data-ed="redraw">Dibujar trazado</button>`}
-  ${r.edited?`<button class="btn" type="button" data-ed="restore">Volver al automático</button>`:""}<button class="btn" type="button" data-ed="newline" title="Dibujar en lineas07 la línea que corresponde a este tramo">Agregar línea en lineas07</button><button class="btn" type="button" data-dl="tr" data-id="${r.id}" title="Descargar como Shapefile las líneas de lineas07 vinculadas a este tramo">Líneas vinculadas (.shp)</button></div>
+  ${r.edited?`<button class="btn" type="button" data-ed="restore">Volver al automático</button>`:""}<button class="btn" type="button" data-ed="newline" title="Dibujar en lineas07 la línea que corresponde a este tramo">Agregar línea en lineas07</button></div>
   <label for="estMan">Estado manual<select id="estMan"><option value="">Automático (${esc(r.calc?r.calc.estado:r.estado)})</option>${ESTADOS.map(e=>`<option ${r.manual===e?"selected":""}>${esc(e)}</option>`).join("")}</select></label>
   <div class="act"><button class="btn" type="button" data-ed="estado">Guardar estado</button>${r.manual?`<span class="note">Estado puesto a mano por ${esc(te&&te.por||"—")}</span>`:""}</div></div>`}
 function normCalle(v){return norm(v).replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim()}
@@ -976,6 +979,12 @@ async function exportSHP(){if(typeof JSZip==="undefined"){say("No se pudo cargar
   const items=exportFeatures(false).map(({f,g})=>({parts:g,A:f.A}));const fl=shpFiles(items);const z=new JSZip();const b="lineas07_editado";
   z.file(b+".shp",fl.shp);z.file(b+".shx",fl.shx);z.file(b+".dbf",fl.dbf);z.file(b+".prj",D.prj);z.file(b+".cpg","1252");
   const blob=await z.generateAsync({type:"blob"});saveBlob(`${b}_${stampName()}.zip`,blob,"application/zip");say(`Shapefile generado con ${items.length} líneas`)}
+function dxfLines(fs,base,tr){const ents=[];
+  for(const f of fs){const g=f.gEdit||(f.nueva?null:D.gpg[f.fid]);if(!g||!g.length)continue;const lay=LAYERS[f.fam][0];const xd=D.cols.map(c=>`${c}=${f.A[c]??""}`);if(f.edit)xd.push(`EDITADO=${f.edit.por||""} ${(f.edit.fecha||"").slice(0,10)}`);for(const part of g)ents.push({layer:lay,pts:part,xd})}
+  const lays=Object.values(LAYERS).filter(l=>l[0]!=="L07_BAJA");
+  if(tr&&tr.parts.length){const e=est(tr);const xd=[`ID=${tr.id}`,`CUADRO=${tr.cuadro}`,`CALLE=${tr.calle}`,`DESDE=${tr.desde}`,`HASTA=${tr.hasta}`,`ESTADO=${e}`,`ESTADO_MANUAL=${tr.manual?"SI":"NO"}`,`TRAZADO=${tr.edited?"EDITADO":"AUTOMATICO"}`,`REVISION=${revOf(tr.id)}`];
+    for(const g of partsToPG(tr.parts))ents.push({layer:"CUR_TRAMO",pts:g,xd});lays.push(["CUR_TRAMO",1])}
+  saveBlob(base+".dxf",dxfR12(ents,lays,"LINEAS07"),"application/dxf");say(`DXF con ${fs.length} línea(s)${tr?" y el trazado del tramo (capa CUR_TRAMO)":""}`)}
 async function shpZip(feats,base,msg){if(typeof JSZip==="undefined"){say("No se pudo cargar el compresor ZIP. Recargá la página.");return}
   const items=feats.map(f=>({f,g:f.gEdit||(f.nueva?null:D.gpg[f.fid])})).filter(x=>x.g&&x.g.length).map(({f,g})=>({parts:g,A:f.A}));
   if(!items.length){say("No hay líneas para descargar.");return}
@@ -984,8 +993,11 @@ async function shpZip(feats,base,msg){if(typeof JSZip==="undefined"){say("No se 
 const safeN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b||!D.ready)return;e.preventDefault();const k=b.dataset.dl;
   if(k==="line"){const f=D.l[+b.dataset.i];if(!f)return;shpZip([f],`lineas07_${f.nueva?"nueva":"FID"+f.fid}${f.A.SMP?"_"+safeN(f.A.SMP):""}`,"Shapefile de la línea descargado")}
-  else if(k==="tr"){const r=st.trById[b.dataset.id];if(!r)return;const fs=[...new Set([...(cvOf(r).fids||[]),...(r.extra||[])])].map(x=>D.l[D.lByFid.get(x)]).filter(f=>f&&!f.baja);
-    if(!fs.length){say("Este tramo no tiene líneas de lineas07 vinculadas.");return}shpZip(fs,`lineas07_${r.id}_${safeN(r.calle)}`,`Shapefile con ${fs.length} línea(s) vinculadas a ${r.id}`)}
+  else if(k==="tr"||k==="sr"){const r=k==="tr"?st.trById[b.dataset.id]:st.srById[b.dataset.id];if(!r)return;
+    const ids=k==="tr"?[...new Set([...(cvOf(r).fids||[]),...(r.extra||[])])]:r.fids;const fs=ids.map(x=>D.l[D.lByFid.get(x)]).filter(f=>f&&!f.baja);
+    if(!fs.length){say(k==="tr"?"Este tramo no tiene líneas de lineas07 vinculadas.":"Este grupo no tiene líneas disponibles.");return}
+    const base=`lineas07_${r.id}_${safeN(k==="tr"?r.calle:srTitle(r))}`;
+    if(b.dataset.fmt==="dxf")dxfLines(fs,base,k==="tr"?r:null);else shpZip(fs,base,`Shapefile con ${fs.length} línea(s) de ${r.id}`)}
   else if(k==="vis"){const fs=D.l.filter(f=>l07Vis(f)&&!f.baja);shpZip(fs,`lineas07_filtradas_${stampName()}`,`Shapefile con ${fs.length} líneas visibles`)}});
 $("#exDxf").onclick=exportDXF;$("#exShp").onclick=exportSHP;$("#exTr").onclick=exportTramosDXF;
 $("#newLineBtn").onclick=()=>{const r=st.selKind==="tr"&&st.trById[st.sel];startEdit("new",null,{a:r?prefillFor(r):{}})};
