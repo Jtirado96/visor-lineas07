@@ -79,11 +79,23 @@ main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:0}
 .detail h2{margin:0 0 2px;font-size:15px;text-wrap:balance}
 .dhead{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .dlh{display:flex;gap:4px;align-items:center;flex:none}
-.btn.fshp{background:rgba(46,125,79,.12);border-color:rgba(46,125,79,.55);color:#1f6b40;font-weight:600}
-.btn.fshp:hover{background:rgba(46,125,79,.22)}
-.btn.fdxf{background:rgba(47,95,179,.12);border-color:rgba(47,95,179,.55);color:#2a529c;font-weight:600}
-.btn.fdxf:hover{background:rgba(47,95,179,.22)}
-@media (prefers-color-scheme:dark){.btn.fshp{color:#7fd3a2}.btn.fdxf{color:#9bb8f0}}
+.dlg .box.impbox{width:min(640px,100%)}
+.imptab td.mono{white-space:nowrap}
+.impdef{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.impdef legend{font-size:12px;color:var(--muted);padding:0 4px}
+.imptab{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.imptab table{border-collapse:collapse;width:100%;font-size:12.5px}
+.imptab th,.imptab td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.imptab th{position:sticky;top:0;background:var(--panel);font-weight:600}
+.imptab select{font-size:12px;padding:2px}
+.dlg#impDlg{place-items:start end;padding-top:70px;background:transparent;pointer-events:none}
+.dlg#impDlg .box{pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.btn.fshp{background:#6741d9;border-color:#5b34c9;color:#fff;font-weight:600}
+.btn.fshp:hover{background:#5733c4}
+.btn.fdxf{background:#3d4451;border-color:#2f3540;color:#fff;font-weight:600}
+.btn.fdxf:hover{background:#2c323c}
+.btn.fimp{border-color:#6741d9;color:#6741d9;font-weight:600}
+@media (prefers-color-scheme:dark){.btn.fimp{color:#b19cff;border-color:#b19cff}.btn.fdxf{background:#59606e}}
 .dlh .note{font-size:11.5px;margin-right:2px}
 .detail .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
 dl.kv{display:grid;grid-template-columns:132px 1fr;gap:3px 10px;margin:8px 0;font-size:12px}
@@ -235,7 +247,7 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
       </div>
       <div class="tabpane" id="pane-ed" hidden>
         <div class="filters" style="display:grid;gap:8px">
-          <div class="act"><button class="btn" type="button" id="newLineBtn" title="Dibujar una línea nueva en lineas07">+ Nueva línea en lineas07</button></div>
+          <div class="act"><button class="btn" type="button" id="newLineBtn" title="Dibujar una línea nueva en lineas07">+ Nueva línea en lineas07</button><button class="btn fimp" type="button" id="impBtn" title="Subir líneas dibujadas en AutoCAD o en un SIG, con sus atributos">⬆ Subir líneas (.dxf / .shp)</button><input type="file" id="impFile" hidden multiple accept=".dxf,.zip,.shp,.dbf,.shx,.prj,.cpg"></div>
           <div class="act"><button class="btn fdxf" type="button" id="exDxf">lineas07 (.dxf)</button><button class="btn fshp" type="button" id="exShp">lineas07 (Shapefile .zip)</button><button class="btn fshp" type="button" data-dl="vis" title="Solo las líneas que hoy se ven en el mapa, según los filtros de tipo y OBS">lineas07 visibles con los filtros (.shp)</button><button class="btn fdxf" type="button" id="exTr">Tramos CUR (.dxf)</button></div>
           <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exBaja"> Incluir en el DXF las líneas dadas de baja (capa L07_BAJA)</label>
           <p class="note" style="margin:0">Las descargas salen en CABA-PG07 con todas las ediciones. En el DXF los atributos van como datos extendidos (XDATA, aplicación LINEAS07) de cada polilínea; para llevar la tabla de atributos a AutoCAD Map usá el Shapefile.</p>
@@ -317,6 +329,9 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
   </main>
 </div>
 
+<div class="dlg" id="impDlg" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="box impbox"><h2 id="impTitle">Subir líneas a lineas07</h2><div id="impBody"></div>
+  <p class="note" style="margin:0">Las líneas a importar se ven en el mapa con trazo violeta punteado. Se guardan como ediciones: quedan en la pestaña Ediciones y se pueden deshacer.</p>
+  <div class="act" style="justify-content:flex-end"><button class="btn" type="button" id="impCancel">Cancelar</button><button class="btn primary" type="button" id="impGo">Importar</button></div></div></div>
 <div class="dlg" id="cfgDlg" hidden role="dialog" aria-modal="true" aria-labelledby="cfgTitle"><form class="box" id="cfgForm">
   <h2 id="cfgTitle">Conexión con GitHub</h2>
   <p class="note" style="margin:0">Las revisiones se guardan en <span class="mono">data/revision.json</span> del repositorio. Para publicarlas hace falta un token de GitHub con permiso de escritura sobre el contenido de este repositorio. El token queda guardado solo en este navegador.</p>
@@ -460,6 +475,7 @@ function render(){
   if(st.hl.size){ctx.lineWidth=Math.max(3.5,Math.min(6,s*8));ctx.strokeStyle=C.sel;ctx.beginPath();for(const i of st.hl){const f=D.l[i];if(f)for(const p of f.parts)pathLine(p,t)}ctx.stroke()}
   if(st.selKind==="tr"&&st.sel){const r=st.trById[st.sel];if(r&&r.parts.length){ctx.strokeStyle=C.sel;ctx.lineWidth=2.5;ctx.setLineDash([10,5]);ctx.beginPath();for(const p of r.parts)pathLine(p,t);ctx.stroke();ctx.setLineDash([]);
     const a=r.parts[0],z=r.parts[r.parts.length-1];for(const [x,y] of [[a[0],a[1]],[z[z.length-2],z[z.length-1]]]){ctx.beginPath();ctx.arc(t.cx+x*s,t.cy-y*s,4.5,0,7);ctx.fillStyle=C.sel;ctx.fill()}}}
+  if(IMP.prev){ctx.save();ctx.setLineDash([7,4]);ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.beginPath();for(const ps of IMP.prev)for(const p of ps)pathLine(p,t);ctx.stroke();ctx.strokeStyle="#6741d9";ctx.lineWidth=3;ctx.stroke();ctx.restore()}
   if(ED.on){ctx.strokeStyle=C.accent;ctx.lineWidth=3.5;ctx.beginPath();for(const p of ED.parts){if(!p.length)continue;ctx.moveTo(t.cx+p[0][0]*s,t.cy-p[0][1]*s);for(let i=1;i<p.length;i++)ctx.lineTo(t.cx+p[i][0]*s,t.cy-p[i][1]*s)}ctx.stroke()}
   msRender(ctx,t,s);
   if(st.ly.notas)for(const n of Object.values(st.notes||{})){if(!n||!n.pt||n.estado==="Resuelta")continue;const px=t.cx+n.pt[0]*s,py=t.cy-n.pt[1]*s;ctx.beginPath();ctx.moveTo(px,py-11);ctx.lineTo(px+7,py-4);ctx.lineTo(px,py+3);ctx.lineTo(px-7,py-4);ctx.closePath();ctx.fillStyle="#f2b705";ctx.fill();ctx.strokeStyle="#5a4300";ctx.lineWidth=1.5;ctx.stroke()}
@@ -674,7 +690,8 @@ const b64d=b=>{const bin=atob(b.replace(/\s/g,""));const by=new Uint8Array(bin.l
 const api=(path,opt={})=>fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path?"/"+path:""}`,Object.assign({},opt,{cache:"no-store",headers:Object.assign({Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cfg.token?{Authorization:"Bearer "+cfg.token}:{},opt.headers||{})}));
 async function fetchRemote(){
   if(cfg.owner&&cfg.repo&&cfg.token){const r=await api(`contents/data/revision.json?ref=${encodeURIComponent(cfg.branch||"main")}`);
-    if(r.ok){const j=await r.json();return{data:JSON.parse(b64d(j.content)),sha:j.sha}}
+    if(r.ok){const j=await r.json();if(j.content&&j.encoding==="base64")return{data:JSON.parse(b64d(j.content)),sha:j.sha};
+      const rr=await api(`contents/data/revision.json?ref=${encodeURIComponent(cfg.branch||"main")}`,{headers:{Accept:"application/vnd.github.raw"}});if(!rr.ok)throw new Error("GitHub respondió "+rr.status);return{data:await rr.json(),sha:j.sha}}
     if(r.status===404)return{data:{items:{}},sha:null};
     if(r.status===401||r.status===403)throw new Error("GitHub rechazó el token: revisalo en ⚙.");
     throw new Error("GitHub respondió "+r.status)}
@@ -958,7 +975,7 @@ function exportFeatures(withBaja){const out=[];for(const f of D.l){if(f.baja&&!w
 function saveBlob(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const stampName=()=>new Date().toISOString().slice(0,10);
 function exportDXF(){const wb=$("#exBaja").checked;const ents=[];
-  for(const {f,g} of exportFeatures(wb)){const lay=f.baja?LAYERS.baja[0]:LAYERS[f.fam][0];const xd=D.cols.map(c=>`${c}=${f.A[c]??""}`);if(f.edit)xd.push(`EDITADO=${f.edit.por||""} ${(f.edit.fecha||"").slice(0,10)}`);if(f.baja)xd.push("BAJA=SI");
+  for(const {f,g} of exportFeatures(wb)){const lay=f.baja?LAYERS.baja[0]:LAYERS[f.fam][0];const xd=[`FID=${f.fid}`,...D.cols.map(c=>`${c}=${f.A[c]??""}`)];if(f.edit)xd.push(`EDITADO=${f.edit.por||""} ${(f.edit.fecha||"").slice(0,10)}`);if(f.baja)xd.push("BAJA=SI");
     for(const part of g)ents.push({layer:lay,pts:part,xd})}
   saveBlob(`lineas07_editado_${stampName()}.dxf`,dxfR12(ents,Object.values(LAYERS),"LINEAS07"),"application/dxf");say(`DXF generado con ${ents.length} polilíneas`)}
 function exportTramosDXF(){const ents=[];const lay=e=>"CUR_"+estShort(e).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Z0-9]+/g,"_").replace(/^_|_$/g,"");const lays=new Map();
@@ -988,7 +1005,7 @@ async function exportSHP(){if(typeof JSZip==="undefined"){say("No se pudo cargar
   z.file(b+".shp",fl.shp);z.file(b+".shx",fl.shx);z.file(b+".dbf",fl.dbf);z.file(b+".prj",D.prj);z.file(b+".cpg","1252");
   const blob=await z.generateAsync({type:"blob"});saveBlob(`${b}_${stampName()}.zip`,blob,"application/zip");say(`Shapefile generado con ${items.length} líneas`)}
 function dxfLines(fs,base,tr){const ents=[];
-  for(const f of fs){const g=f.gEdit||(f.nueva?null:D.gpg[f.fid]);if(!g||!g.length)continue;const lay=LAYERS[f.fam][0];const xd=D.cols.map(c=>`${c}=${f.A[c]??""}`);if(f.edit)xd.push(`EDITADO=${f.edit.por||""} ${(f.edit.fecha||"").slice(0,10)}`);for(const part of g)ents.push({layer:lay,pts:part,xd})}
+  for(const f of fs){const g=f.gEdit||(f.nueva?null:D.gpg[f.fid]);if(!g||!g.length)continue;const lay=LAYERS[f.fam][0];const xd=[`FID=${f.fid}`,...D.cols.map(c=>`${c}=${f.A[c]??""}`)];if(f.edit)xd.push(`EDITADO=${f.edit.por||""} ${(f.edit.fecha||"").slice(0,10)}`);for(const part of g)ents.push({layer:lay,pts:part,xd})}
   const lays=Object.values(LAYERS).filter(l=>l[0]!=="L07_BAJA");
   if(tr&&tr.parts.length){const e=est(tr);const xd=[`ID=${tr.id}`,`CUADRO=${tr.cuadro}`,`CALLE=${tr.calle}`,`DESDE=${tr.desde}`,`HASTA=${tr.hasta}`,`ESTADO=${e}`,`ESTADO_MANUAL=${tr.manual?"SI":"NO"}`,`TRAZADO=${tr.edited?"EDITADO":"AUTOMATICO"}`,`REVISION=${revOf(tr.id)}`];
     for(const g of partsToPG(tr.parts))ents.push({layer:"CUR_TRAMO",pts:g,xd});lays.push(["CUR_TRAMO",1])}
@@ -1161,6 +1178,101 @@ const MeasCtl=L.Control.extend({onAdd(){const d=L.DomUtil.create("div","leaflet-
   a.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg>';
   L.DomEvent.on(a,"click",ev=>{L.DomEvent.preventDefault(ev);MS.on?msClose():msOpen()});L.DomEvent.disableClickPropagation(d);return d}});
 new MeasCtl({position:"topright"}).addTo(map);
+/* ---------- importar líneas (.dxf / .shp) ---------- */
+const P5347="+proj=tmerc +lat_0=-90 +lon_0=-60 +k=1 +x_0=5500000 +y_0=0 +ellps=GRS80 +units=m +no_defs";
+const LAYER2TIPO={L07_PARTICULARIZADA:"Línea particularizada.",L07_AFECTACION:"Línea de afectación.",L07_APERTURA:"Apertura de calle",L07_SERVIDUMBRE:"Servidumbre.",L07_RECTIFICACION:"Línea de rectificación"};
+const IMP={items:[],prev:null,name:""};
+function decodeTxt(buf){let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\ufffd"))t=new TextDecoder("windows-1252").decode(buf);return t}
+function parseDXF(text){const L=text.split(/\r?\n/);const pr=[];for(let i=0;i+1<L.length;i+=2)pr.push([+L[i].trim(),L[i+1].replace(/\s+$/,"")]);
+  let i=0;while(i<pr.length&&!(pr[i][0]===2&&pr[i][1].trim()==="ENTITIES"))i++;
+  if(i>=pr.length)throw new Error("El DXF no tiene sección ENTITIES (¿es un DXF de texto?).");
+  const out=[];let cur=null,poly=null;
+  const xd=(e,c,v)=>{if(c===1001){e._app=v.trim();return true}if(e._app!==undefined&&c===1000){const m=v.match(/^([^=]{1,20})=(.*)$/);if(m)e.xd[m[1].trim()]=m[2];return true}return c>=1000};
+  const fin=e=>{if(!e)return;if(e.t==="LINE"&&e.p.length===2)out.push({layer:e.layer,pts:e.p,xd:e.xd});else if(e.t==="LWPOLYLINE"&&e.p.length>1){if(e.closed)e.p.push(e.p[0]);out.push({layer:e.layer,pts:e.p,xd:e.xd})}};
+  for(i++;i<pr.length;i++){const [c,v]=pr[i];
+    if(c===0){const t=v.trim();
+      if(cur&&cur.t!=="POLYLINE"&&cur.t!=="VERTEX"){fin(cur);cur=null}
+      if(t==="ENDSEC"){if(poly){finPoly();}break}
+      if(t==="VERTEX"&&poly){cur={t:"VERTEX",p:[]};continue}
+      if(t==="SEQEND"){finPoly();cur=null;continue}
+      if(cur&&cur.t==="VERTEX")cur=null;
+      cur={t,layer:"",p:[],xd:{},closed:false,_x:null};if(t==="POLYLINE"){poly=cur}continue}
+    if(!cur)continue;
+    if(cur.t==="VERTEX"){if(c===10)poly._vx=+v;else if(c===20){poly.p.push([poly._vx,+v])}continue}
+    if(xd(cur,c,v))continue;
+    if(c===8)cur.layer=v.trim();
+    else if(c===70&&(cur.t==="LWPOLYLINE"||cur.t==="POLYLINE"))cur.closed=!!(+v&1);
+    else if(cur.t==="POLYLINE"){}
+    else if(c===10){cur._x=+v}else if(c===20){cur.p.push([cur._x,+v])}
+    else if(c===11){cur._x2=+v}else if(c===21){cur.p.push([cur._x2,+v])}}
+  function finPoly(){if(poly&&poly.p.length>1){if(poly.closed)poly.p.push(poly.p[0]);out.push({layer:poly.layer,pts:poly.p,xd:poly.xd})}poly=null}
+  if(cur&&cur.t!=="POLYLINE"&&cur.t!=="VERTEX")fin(cur);
+  return out.map(e=>({parts:[e.pts],layer:e.layer,attrs:e.xd,fidRef:e.xd.FID}))}
+function parseDBF(buf,enc){const dv=new DataView(buf),n=dv.getUint32(4,true),hl=dv.getUint16(8,true),rl=dv.getUint16(10,true);const F=[];
+  for(let o=32;o<hl-1&&new Uint8Array(buf,o,1)[0]!==0x0d;o+=32){const nb=new Uint8Array(buf,o,11);let nm="";for(const b of nb){if(!b)break;nm+=String.fromCharCode(b)}F.push({n:nm.trim(),t:String.fromCharCode(dv.getUint8(o+11)),l:dv.getUint8(o+16)})}
+  const td=new TextDecoder(enc||"windows-1252"),rows=[];
+  for(let r=0;r<n;r++){const o=hl+r*rl;if(o+rl>buf.byteLength)break;let p=o+1;const rec={};for(const f of F){let s=td.decode(new Uint8Array(buf,p,f.l)).trim();p+=f.l;rec[f.n]=f.t==="N"||f.t==="F"?(s===""?0:+s):s}rows.push(rec)}return rows}
+function parseSHP(buf){const dv=new DataView(buf);if(dv.getInt32(0,false)!==9994)throw new Error("El archivo .shp no es válido.");const len=dv.getInt32(24,false)*2,out=[];let o=100;
+  while(o+8<=Math.min(len,buf.byteLength)){const cl=dv.getInt32(o+4,false)*2,st0=o+8,t=dv.getInt32(st0,true);
+    if([3,13,23,5,15,25].includes(t)){const np=dv.getInt32(st0+36,true),nP=dv.getInt32(st0+40,true),pi=[];for(let k=0;k<np;k++)pi.push(dv.getInt32(st0+44+4*k,true));pi.push(nP);
+      const base=st0+44+4*np,parts=[];for(let k=0;k<np;k++){const p=[];for(let j=pi[k];j<pi[k+1];j++)p.push([dv.getFloat64(base+16*j,true),dv.getFloat64(base+16*j+8,true)]);if(p.length>1)parts.push(p)}out.push(parts)}
+    else out.push(null);o=st0+cl}return out}
+function detectCRS(feats){let n=0,s=[0,0];for(const f of feats)for(const p of f.parts)for(const q of p){s[0]+=q[0];s[1]+=q[1];n++}if(!n)return null;const x=s[0]/n,y=s[1]/n;
+  if(x>-1000&&x<45000&&y>50000&&y<100000)return"PG07";if(x>-59&&x<-58&&y>-35&&y<-34)return"WGS84";if(x>-6.6e6&&x<-6.4e6&&y>-4.15e6&&y<-4.05e6)return"3857";if(x>5.5e6&&x<5.7e6&&y>6.1e6&&y<6.2e6)return"5347";return"?"}
+function toPG(feats,crs){const cv=crs==="WGS84"?q=>proj4("WGS84",PG07,q):crs==="3857"?q=>proj4("EPSG:3857",PG07,q):crs==="5347"?q=>proj4(P5347,PG07,q):q=>q;
+  for(const f of feats)f.parts=f.parts.map(p=>p.map(q=>{const r=cv([q[0],q[1]]);return [Math.round(r[0]*1000)/1000,Math.round(r[1]*1000)/1000]}))}
+function normAttrs(a,layer){const o={};const up={};for(const [k,v] of Object.entries(a||{}))up[k.toUpperCase().replace(/[^A-Z0-9_]/g,"")]=v;
+  for(const c of D.cols){const k=c.toUpperCase();if(k in up)o[c]=up[k]}
+  if(!o.TIPO&&layer&&LAYER2TIPO[layer.toUpperCase()])o.TIPO=LAYER2TIPO[layer.toUpperCase()];return o}
+function sameGeom(g1,g2){if(g1.length!==g2.length)return false;for(let i=0;i<g1.length;i++){const a=g1[i],b=g2[i];if(a.length!==b.length)return false;for(let j=0;j<a.length;j++)if(Math.abs(a[j][0]-b[j][0])>0.05||Math.abs(a[j][1]-b[j][1])>0.05)return false}return true}
+async function readImport(files){const by={};for(const f of files){const ext=f.name.split(".").pop().toLowerCase();if(ext==="zip"){if(typeof JSZip==="undefined")throw new Error("No se pudo cargar el lector ZIP. Recargá la página.");
+      const z=await JSZip.loadAsync(await f.arrayBuffer());for(const [n,e] of Object.entries(z.files)){if(e.dir||/__MACOSX/.test(n))continue;const x=n.split(".").pop().toLowerCase();by[x]=by[x]||{name:n.split("/").pop(),buf:await e.async("arraybuffer")}}}
+    else by[ext]={name:f.name,buf:await f.arrayBuffer()}}
+  let feats=[],name="",crs;
+  if(by.dxf){name=by.dxf.name;feats=parseDXF(decodeTxt(by.dxf.buf))}
+  else if(by.shp){name=by.shp.name;const geo=parseSHP(by.shp.buf);let rows=[];
+    if(by.dbf){const cpg=by.cpg?new TextDecoder().decode(by.cpg.buf).trim().toUpperCase():"";rows=parseDBF(by.dbf.buf,/UTF-?8/.test(cpg)?"utf-8":"windows-1252")}
+    feats=geo.map((parts,i)=>parts&&parts.length?{parts,attrs:rows[i]||{},layer:""}:null).filter(Boolean);
+    if(by.prj){const t=new TextDecoder().decode(by.prj.buf);crs=/CABA|Buenos_Aires_Gauss|PG07|-58\.4633/i.test(t)?"PG07":/GCS_WGS_1984|"WGS 84"/i.test(t)&&!/PROJCS/i.test(t)?"WGS84":/Pseudo-Mercator|Web_Mercator|3857/i.test(t)?"3857":/Argentina_5|Faja_5|POSGAR_2007_Argentina_5|5347/i.test(t)?"5347":undefined}
+    if(!by.dbf)feats.forEach(f=>f.noDbf=true)}
+  else throw new Error("Elegí un archivo .dxf, un .zip con el Shapefile, o los archivos .shp y .dbf juntos.");
+  if(!feats.length)throw new Error("No encontré líneas en el archivo (se leen LINE, LWPOLYLINE y POLYLINE del DXF; PolyLine o Polygon del Shapefile).");
+  const det=detectCRS(feats);crs=crs||det;if(det==="?"&&(!crs||crs==="?"))throw new Error("Las coordenadas no caen en la Ciudad en ningún sistema conocido (CABA-PG07, POSGAR 2007 faja 5, WGS84 o Web Mercator).");
+  if(crs!==det&&det!=="?")crs=det;toPG(feats,crs);
+  for(const f of feats){f.a=normAttrs(f.attrs,f.layer);f.len=f.parts.reduce((t,p)=>{for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t},0);
+    f.dup=null;f.rep=null;const fr=f.fidRef;if(fr!==undefined&&fr!==""&&!isNaN(+fr)&&D.lByFid.has(+fr))f.rep=+fr;
+    const bb=bboxOf(partsFromPG(f.parts));stamp++;query(D.lG,D.l,bb,stamp,g=>{if(f.dup!==null)return;const gg=g.gEdit||(g.nueva?null:D.gpg[g.fid]);if(gg&&sameGeom(gg,f.parts))f.dup=g.fid});
+    f.cur=/^CUR_/i.test(f.layer||"");f.act=f.dup!==null||f.cur?"skip":f.rep!==null?"rep":"new"}
+  return {feats,name,crs}}
+const CRSN={PG07:"CABA-PG07",WGS84:"WGS84 (lat/long)","3857":"Web Mercator (EPSG:3857)","5347":"POSGAR 2007 faja 5 (EPSG:5347)"};
+function impDlg(){const {feats,name,crs}=IMP;const nNew=feats.filter(f=>f.act==="new").length,nRep=feats.filter(f=>f.act==="rep").length,nSk=feats.filter(f=>f.act==="skip"&&f.dup!==null).length,nCur=feats.filter(f=>f.act==="skip"&&f.cur&&f.dup===null).length;
+  const tipos=[...new Set(D.l.map(g=>g.A.TIPO).filter(Boolean))].sort(),obss=[...new Set(D.l.map(g=>g.A.OBS).filter(Boolean))].sort();
+  const noTipo=feats.filter(f=>f.act!=="skip"&&!f.a.TIPO).length;
+  $("#impBody").innerHTML=`<p class="note" style="margin:0"><b>${esc(name)}</b> · ${feats.length} línea(s) · sistema detectado: <b>${esc(CRSN[crs]||crs)}</b>${crs!=="PG07"?" (se convierten a CABA-PG07)":""}</p>
+   <p style="margin:0">Se van a <b>agregar ${nNew}</b> línea(s) nuevas${nRep?`, <b>reemplazar ${nRep}</b> existente(s) (traen el FID de lineas07 en el DXF)`:""}${nSk?`, <b>omitir ${nSk}</b> que ya están idénticas en lineas07`:""}${nCur?` y omitir ${nCur} trazado(s) de tramo del CUR (capa CUR_…)`:""}.</p>
+   ${feats.some(f=>f.noDbf)?'<p class="note" style="margin:0;color:var(--bad)">El Shapefile vino sin .dbf: las líneas entran sin atributos.</p>':""}
+   <fieldset class="impdef"><legend>Completar donde el archivo no trae dato${noTipo?` (${noTipo} sin TIPO)`:""}</legend>
+    <label>TIPO<input id="impTipo" list="impDlT" placeholder="p. ej. Línea particularizada."></label>
+    <label>OBS<input id="impObs" list="impDlO" value="EN ESTUDIO"></label>
+    <label>NRO_ORD<input id="impNro"></label><label>TEXTO<input id="impTexto"></label>
+    <datalist id="impDlT">${tipos.map(t=>`<option value="${esc(t)}">`).join("")}</datalist><datalist id="impDlO">${obss.map(t=>`<option value="${esc(t)}">`).join("")}</datalist></fieldset>
+   <div class="imptab"><table><thead><tr><th>#</th><th>Acción</th><th>TIPO</th><th>SMP</th><th>OBS</th><th>Largo</th></tr></thead><tbody>${feats.slice(0,300).map((f,i)=>`<tr><td>${i+1}</td><td><select data-ia="${i}" aria-label="Acción línea ${i+1}"><option value="new" ${f.act==="new"?"selected":""}>agregar</option>${f.rep!==null?`<option value="rep" ${f.act==="rep"?"selected":""}>reemplazar FID ${f.rep}</option>`:""}<option value="skip" ${f.act==="skip"?"selected":""}>omitir${f.dup!==null?" (idéntica)":f.cur?" (trazado de tramo)":""}</option></select></td><td>${esc(f.a.TIPO||"—")}${f.layer?`<div class="note">${esc(f.layer)}</div>`:""}</td><td class="mono">${esc(f.a.SMP||"—")}</td><td>${esc(f.a.OBS||"—")}</td><td class="mono">${fmtN(f.len,1)} m</td></tr>`).join("")}</tbody></table>${feats.length>300?`<p class="note">Se muestran las primeras 300.</p>`:""}</div>`;
+  $("#impBody").querySelectorAll("[data-ia]").forEach(s=>s.onchange=()=>{IMP.feats[+s.dataset.ia].act=s.value;impCount()});impCount();
+  $("#impDlg").hidden=false;IMP.prev=feats.map(f=>partsFromPG(f.parts));const bb=bboxOf(IMP.prev.flat());if(bb){const w=$("#impDlg .box").offsetWidth||640,pd=Math.max(20,(bb[2]-bb[0])*0.1);map.fitBounds([U(bb[0]-pd,bb[1]-pd),U(bb[2]+pd,bb[3]+pd)],{paddingTopLeft:[40,40],paddingBottomRight:[Math.min(w+40,mapEl.clientWidth*0.6),40],maxZoom:18})}draw()}
+function impCount(){const n=IMP.feats.filter(f=>f.act!=="skip").length;$("#impGo").textContent=n?`Importar ${n} línea(s)`:"Nada para importar";$("#impGo").disabled=!n}
+function impClose(){$("#impDlg").hidden=true;IMP.prev=null;IMP.feats=[];draw()}
+function impApply(){const list=IMP.feats.filter(f=>f.act!=="skip");if(!list.length)return;if(needName(impApply))return;
+  const def={TIPO:$("#impTipo").value.trim(),OBS:$("#impObs").value.trim(),NRO_ORD:$("#impNro").value.trim(),TEXTO:$("#impTexto").value.trim()};
+  const acc=`Importada de ${IMP.name}`;const now=nowISO();let k0=Date.now();
+  for(const f of list){const a=Object.assign({},f.a);for(const [c,v] of Object.entries(def))if(v&&!a[c])a[c]=v;
+    if(f.act==="rep"){const key="f"+f.rep,prev=st.edL[key]||{};st.pendL[key]=Object.assign({},prev,{g:f.parts,a:Object.assign({},(prev.a)||{},a),por:cfg.nombre,fecha:now,hist:pushHist(prev,"Reemplazada desde "+IMP.name)})}
+    else{const key="n"+(k0++).toString(36)+Math.random().toString(36).slice(2,5);st.pendL[key]={nueva:true,g:f.parts,a:Object.assign(blankA(),a),por:cfg.nombre,fecha:now,hist:pushHist({},acc)}}}
+  LS.set("l07pendL",st.pendL);const n=list.length;impClose();afterEdit();say(`${n} línea(s) importadas de ${IMP.name||"el archivo"}. Quedan en la pestaña Ediciones; se pueden deshacer una por una.`)}
+$("#impBtn").onclick=()=>$("#impFile").click();
+$("#impFile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length||!D.ready)return;
+  try{say("Leyendo el archivo…");const r=await readImport(fs);Object.assign(IMP,r);impDlg();say("")}catch(err){say(err.message)}};
+$("#impCancel").onclick=impClose;$("#impGo").onclick=impApply;
+$("#impDlg").addEventListener("keydown",e=>{if(e.key==="Escape")impClose()});
 /* ---------- base map selector ---------- */
 $("#lgBase").innerHTML=BASES.map(([k,n])=>`<label><input type="radio" name="base" value="${k}"> ${esc(n)}</label>`).join("");
 $("#lgBase").addEventListener("change",e=>{if(e.target.name==="base")setBase(e.target.value)});
