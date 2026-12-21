@@ -220,6 +220,7 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywher
           <select id="fFam" aria-label="Tipo"><option value="">Todos los tipos</option><option>Línea particularizada</option><option>Apertura</option><option>Línea de afectación</option></select>
           <select id="fRevSr" aria-label="Revisión"><option value="">Toda revisión</option></select>
           <input id="fTxtSr" type="search" placeholder="Filtrar calle, SMP o texto" aria-label="Filtrar sin respaldo">
+          <label class="note chkl" id="srIntL" hidden><input type="checkbox" id="fSrInt"> Mostrar también las integradas a tramos (<span id="nSrInt">0</span>)</label>
         </div>
         <div class="list" id="listSr"></div>
         <div class="detail" id="detSr" hidden></div>
@@ -484,7 +485,7 @@ map.on("click",e=>{if(!D.ready)return;const P=Pm(e.latlng),x=P.x,y=P.y,t=T(),tol
 function linksFor(x,y){const ll=U(x,y),la=ll.lat.toFixed(6),lo=ll.lng.toFixed(6),pg=fromLL(ll.lat,ll.lng);
   return `<div class="mono" style="margin-top:6px">${pg?`X ${pg[0].toFixed(2)} · Y ${pg[1].toFixed(2)} (CABA-PG07)<br>`:""}${la}, ${lo} (WGS84)</div><div class="links"><a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">Street View</a><a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=18/${la}/${lo}" target="_blank" rel="noopener">OpenStreetMap</a></div>`}
 function inspect(h,x,y){const el=$("#insp");let html="";
-  if(h&&h.k==="l"){const f=D.l[h.i];const trs=st.fid2tr[f.fid]||[],srs=st.fid2sr[f.fid]||[];const A=f.A||{};
+  if(h&&h.k==="l"){const f=D.l[h.i];const trs=st.fid2tr[f.fid]||[],srs=(st.fid2sr[f.fid]||[]).filter(x=>!(st.srInt||{})[x]);const A=f.A||{};
     html=`<h3><span>${esc(f.tipo||"(sin tipo)")}${f.baja?' <span class="chip k-bad">dada de baja</span>':""}${f.nueva?' <span class="chip k-info">nueva</span>':""}</span><button class="x" aria-label="Cerrar">×</button></h3><dl class="kv"><dt>SMP</dt><dd class="mono">${esc(A.SMP||"—")}</dd><dt>Sección · Mz · Parc.</dt><dd class="mono">${esc(A.SECCION||"—")} · ${esc(A.MANZANA||"—")} · ${esc(A.PARCELA||"—")}</dd><dt>OBS</dt><dd>${esc(A.OBS||"—")}</dd><dt>Plano</dt><dd>${esc(A.PLANO||"—")}</dd><dt>NRO_ORD</dt><dd>${esc(A.NRO_ORD||"—")}</dd><dt>TEXTO</dt><dd>${esc(A.TEXTO||"—")}</dd><dt>Largo</dt><dd>${lenFmt(f)}</dd><dt>FID lineas07</dt><dd class="mono">${f.nueva?"nueva":f.fid}</dd><dt>Vínculo</dt><dd>${trs.map(id=>`<a href="#" data-go="tr" data-id="${id}">${id}</a>`).join(" ")||""}${srs.map(id=>`<a href="#" data-go="sr" data-id="${id}">${id} (sin respaldo)</a>`).join(" ")||(trs.length?"":"Sin tramo del CUR asociado")}</dd>${f.edit?`<dt>Última edición</dt><dd>${esc(f.edit.por||"")} · ${fmtD(f.edit.fecha)}</dd>`:""}</dl>
     <div class="lbtns"><button class="btn sm" type="button" data-dl="line" data-i="${h.i}" title="Descargar esta línea como Shapefile">Descargar .shp</button><button class="btn sm" type="button" data-act="nota" data-i="${h.i}">+ Nota</button><button class="btn sm" type="button" data-act="attr" data-i="${h.i}">Editar atributos</button><button class="btn sm" type="button" data-act="geom" data-i="${h.i}">Editar geometría</button>${f.nueva?`<button class="btn sm" type="button" data-act="del" data-i="${h.i}" title="Borra por completo esta línea nueva">Eliminar línea</button>`:`<button class="btn sm" type="button" data-act="${f.baja?"alta":"baja"}" data-i="${h.i}" title="Queda marcada para dar de baja en lineas07">${f.baja?"Reincorporar":"Dar de baja"}</button>`}</div>`;
     st.hl=new Set([h.i]);}
@@ -574,7 +575,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dat
 function buildFilters(){const ests=[...new Set([...st.tr.map(r=>estShort(r.estado)),...ESTADOS.map(estShort)])];$("#fEstado").innerHTML='<option value="">Todo estado</option>'+ests.map(e=>`<option>${esc(e)}</option>`).join("");
   $("#fRev").innerHTML='<option value="">Toda revisión</option>'+REV_TR.map(v=>`<option>${esc(v)}</option>`).join("");
   $("#fRevSr").innerHTML='<option value="">Toda revisión</option>'+REV_SR.map(v=>`<option>${esc(v)}</option>`).join("");
-  ["#fCuadro","#fEstado","#fRev","#fTxt","#fFam","#fRevSr","#fTxtSr"].forEach(s=>$(s).addEventListener("input",renderLists));
+  ["#fCuadro","#fEstado","#fRev","#fTxt","#fFam","#fRevSr","#fTxtSr","#fSrInt"].forEach(s=>$(s).addEventListener("input",renderLists));
   $("#nTr").textContent=st.tr.length;$("#nSr").textContent=st.sr.length;}
 const revOf=id=>st.rev[id]?.resultado||(id.startsWith("SR")?REV_SR[0]:REV_TR[0]);
 function renderLists(){
@@ -583,9 +584,10 @@ function renderLists(){
   obsBar(rows.length,st.tr.length);$("#nTr").textContent=rows.length<st.tr.length?`${rows.length}/${st.tr.length}`:st.tr.length;
   $("#listTr").innerHTML=rows.length?rows.map(r=>`<div class="row${st.selKind==="tr"&&st.sel===r.id?" sel":""}" data-id="${r.id}" tabindex="0" role="button"><span class="id">${r.id}</span><span class="t">${esc(r.calle)}</span><span class="cu">${r.cuadro}</span><span class="s">${esc(r.desde)} – ${esc(r.hasta)}</span><span class="chips"><span class="chip ${estKind(est(r))}">${esc(estShort(est(r)))}</span>${r.manual?'<span class="chip k-man">manual</span>':""}${r.edited?'<span class="chip k-man">trazado editado</span>':""}<span class="chip ${revKind(revOf(r.id))}">${esc(revOf(r.id))}</span></span></div>`).join(""):'<div class="empty">Ningún tramo coincide con los filtros.</div>';
   const ff=$("#fFam").value,frs=$("#fRevSr").value,fts=norm($("#fTxtSr").value);
-  const srs=st.sr.filter(r=>(!st.obsOff.size||(st.obsAll?(r.fids||[]).every(lineObsOk):(r.fids||[]).some(lineObsOk)))&&(!ff||r.familia===ff)&&(!frs||revOf(r.id)===frs)&&(!fts||norm(r.id+" "+r.calle+" "+r.smp+" "+r.texto+" "+r.tipo).includes(fts)));
-  $("#nSr").textContent=srs.length<st.sr.length?`${srs.length}/${st.sr.length}`:st.sr.length;
-  $("#listSr").innerHTML=srs.length?srs.map(r=>`<div class="row${st.selKind==="sr"&&st.sel===r.id?" sel":""}" data-id="${r.id}" tabindex="0" role="button"><span class="id">${r.id}</span><span class="t">${esc(srTitle(r))}</span><span class="cu">${r.n} lín.</span><span class="s">${esc(r.familia)}${r.desde?" · "+esc(r.desde)+" – "+esc(r.hasta):""}${r.calle?"":" · SMP "+esc(r.smp.slice(0,60))}</span><span class="chips"><span class="chip ${revKind(revOf(r.id))}">${esc(revOf(r.id))}</span>${r.en_cuadro?'<span class="chip k-info">Calle del cuadro, fuera del tramo</span>':""}</span></div>`).join(""):'<div class="empty">Ninguna línea coincide con los filtros.</div>';
+  const showInt=$("#fSrInt").checked,nInt=Object.keys(st.srInt||{}).length;$("#srIntL").hidden=!nInt;$("#nSrInt").textContent=nInt;
+  const srs=st.sr.filter(r=>(showInt||!(st.srInt||{})[r.id])&&(!st.obsOff.size||(st.obsAll?(r.fids||[]).every(lineObsOk):(r.fids||[]).some(lineObsOk)))&&(!ff||r.familia===ff)&&(!frs||revOf(r.id)===frs)&&(!fts||norm(r.id+" "+r.calle+" "+r.smp+" "+r.texto+" "+r.tipo).includes(fts)));
+  {const tot=st.sr.length-(showInt?0:nInt);$("#nSr").textContent=srs.length<tot?`${srs.length}/${tot}`:tot}
+  $("#listSr").innerHTML=srs.length?srs.map(r=>`<div class="row${st.selKind==="sr"&&st.sel===r.id?" sel":""}" data-id="${r.id}" tabindex="0" role="button"><span class="id">${r.id}</span><span class="t">${esc(srTitle(r))}</span><span class="cu">${r.n} lín.</span><span class="s">${esc(r.familia)}${r.desde?" · "+esc(r.desde)+" – "+esc(r.hasta):""}${r.calle?"":" · SMP "+esc(r.smp.slice(0,60))}</span><span class="chips"><span class="chip ${revKind(revOf(r.id))}">${esc(revOf(r.id))}</span>${(st.srInt||{})[r.id]?`<span class="chip k-ok">integrada a ${st.srInt[r.id]}</span>`:r.en_cuadro?'<span class="chip k-info">Calle del cuadro, fuera del tramo</span>':""}</span></div>`).join(""):'<div class="empty">Ninguna línea coincide con los filtros.</div>';
   progress();
 }
 for(const [lid,k] of [["#listTr","tr"],["#listSr","sr"]]){const el=$(lid);el.addEventListener("click",e=>{const r=e.target.closest(".row");if(r)select(k,r.dataset.id,true)});el.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)select(k,r.dataset.id,true)}})}
@@ -609,7 +611,7 @@ function renderDetail(kind){const host=kind==="tr"?$("#detTr"):$("#detSr");const
     <dt>Líneas vinculadas</dt><dd>${(c.fids||[]).length} (resaltadas en el mapa)</dd>${c.tipos?`<dt>Tipos en la franja</dt><dd>${esc(c.tipos)}</dd>`:""}${c.obs?`<dt>OBS lineas07</dt><dd>${esc(c.obs)}</dd>`:""}
     ${c.smp?`<dt>SMP</dt><dd class="mono">${esc(c.smp)}</dd>`:""}<dt>Eje usado</dt><dd>${esc(r.eje||"—")}</dd><dt>Armado del tramo</dt><dd>${r.edited?"Editado a mano":esc(r.metodo||"—")}${(r.calc&&r.calc.largo)||r.largo?` · ${Math.round((r.calc&&r.calc.largo)||r.largo).toLocaleString("es-AR")} m`:""}</dd>${r.nota&&!r.edited?`<dt>Notas</dt><dd>${esc(r.nota)}</dd>`:""}</dl>${tramoEditBox(r)}`}
   else{h+=`<h2>${esc(srTitle(r))}</h2><div class="sub"><span class="mono">${r.id}</span> · ${esc(r.familia)} · ${r.n} líneas · ${Math.round(r.largo).toLocaleString("es-AR")} m</div>
-    <dl class="kv"><dt>TIPO</dt><dd>${esc(r.tipo)}</dd>${r.desde?`<dt>Tramo (TEXTO)</dt><dd>${esc(r.desde)} – ${esc(r.hasta)}</dd>`:""}<dt>¿Calle en el cuadro?</dt><dd>${r.en_cuadro?"Sí, pero la línea cae fuera del tramo calculado":"No"}</dd>${r.nro?`<dt>NRO_ORD</dt><dd>${esc(r.nro)}</dd>`:""}<dt>OBS</dt><dd>${esc(r.obs)}</dd><dt>SMP</dt><dd class="mono">${esc(r.smp||"—")}</dd><dt>TEXTO</dt><dd>${esc(r.texto||"—")}</dd></dl>`}
+    <dl class="kv"><dt>TIPO</dt><dd>${esc(r.tipo)}</dd>${r.desde?`<dt>Tramo (TEXTO)</dt><dd>${esc(r.desde)} – ${esc(r.hasta)}</dd>`:""}<dt>¿Calle en el cuadro?</dt><dd>${r.en_cuadro?"Sí, pero la línea cae fuera del tramo calculado":"No"}</dd>${r.nro?`<dt>NRO_ORD</dt><dd>${esc(r.nro)}</dd>`:""}<dt>OBS</dt><dd>${esc(r.obs)}</dd><dt>SMP</dt><dd class="mono">${esc(r.smp||"—")}</dd><dt>TEXTO</dt><dd>${esc(r.texto||"—")}</dd></dl>${srIntBox(r)}`}
   const opts=kind==="tr"?REV_TR:REV_SR;const cur=st.rev[r.id]||{};const pend=!!st.pending[r.id];
   h+=`<div class="review"><label for="revSel">Resultado de la revisión<select id="revSel">${opts.map(o=>`<option ${revOf(r.id)===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
     <label for="revNorma">Norma / fundamento<input id="revNorma" value="${esc(cur.norma||"")}" placeholder="Ej.: Ley 6.628, art. 1° · Ord. 34.870 derogada parcialmente por Ley 5.172"></label>
@@ -620,7 +622,7 @@ function renderDetail(kind){const host=kind==="tr"?$("#detTr"):$("#detSr");const
     <ul class="hist" id="histList"></ul></div></div>`;
   host.innerHTML=h;host.hidden=false;host.scrollTop=0;
   host.dataset.id=r.id;host.dataset.dirty="";const mk=()=>{host.dataset.dirty="1"};["#revSel","#revObs","#revNorma","#revLink"].forEach(q=>$(q).addEventListener("input",mk));
-  $("#revSave").onclick=()=>saveRev(kind,r.id);fillHist(r.id);if(kind==="tr")wireTramoEdit(r);noteBox(host,kind,r.id);}
+  $("#revSave").onclick=()=>saveRev(kind,r.id);fillHist(r.id);if(kind==="tr")wireTramoEdit(r);else wireSrInt(r);noteBox(host,kind,r.id);}
 function fillHist(id){const ul=$("#histList");if(!ul)return;const items=((st.rev[id]&&st.rev[id].hist)||[]).slice(0,10);
   ul.innerHTML=items.map(h=>`<li><b>${esc(h.resultado)}</b> · ${h.fecha?new Date(h.fecha).toLocaleString("es-AR"):""} · ${esc(h.por||"—")}${h.norma?`<br>${esc(h.norma)}`:""}${h.obs?`<br>${esc(h.obs)}`:""}</li>`).join("")}
 let resumeSave=null;
@@ -796,10 +798,12 @@ function applyEdits(){if(!D.ready)return;
   for(const [id,rec] of Object.entries(st.edT)){const r=st.trById[id];if(!r)continue;r.tedit=rec;if(rec.g&&rec.g.length){const p=partsFromPG(rec.g);if(p.length){r.parts=p;r.bb=bboxOf(p);r.edited=true;aff.add(r)}}r.manual=rec.estado_manual||""}
   for(const r of st.tr){if(!r.bb)continue;const w=Wreal(r)*1.6/0.82;for(const b of touched){if(b&&!(b[2]<r.bb[0]-w||b[0]>r.bb[2]+w||b[3]<r.bb[1]-w||b[1]>r.bb[3]+w)){aff.add(r);break}}}
   for(const r of aff)r.calc=recompute(r);
-  st.fid2tr={};for(const r of st.tr)for(const f of cvOf(r).fids)(st.fid2tr[f]||(st.fid2tr[f]=[])).push(r.id);
+  st.srInt={};for(const r of st.tr){r.extra=[];const m=(r.tedit&&r.tedit.sr)||{};for(const [sid,fs] of Object.entries(m)){if(!st.srById[sid])continue;st.srInt[sid]=r.id;r.extra.push(...fs)}}
+  st.fid2tr={};for(const r of st.tr)for(const f of [...cvOf(r).fids,...r.extra])(st.fid2tr[f]||(st.fid2tr[f]=[])).includes(r.id)||st.fid2tr[f].push(r.id);
+  st.srAuto={};for(const sr of st.sr){if(st.srInt[sr.id]||!sr.fids.length)continue;const ts=sr.fids.map(f=>(st.fid2tr[f]||[]).filter(t=>st.trById[t].calc));if(ts.every(x=>x.length)){const t=ts[0][0];st.srInt[sr.id]=t;st.srAuto[sr.id]=t}}
   if(st.sel){const r=st.selKind==="tr"?st.trById[st.sel]:st.srById[st.sel];if(r)st.hl=hlFor(r)}
   edTabUI()}
-const hlFor=r=>new Set((cvOf(r).fids||r.fids).map(f=>D.lByFid.get(f)).filter(i=>i!==undefined));
+const hlFor=r=>new Set([...(cvOf(r).fids||r.fids||[]),...(r.extra||[])].map(f=>D.lByFid.get(f)).filter(i=>i!==undefined));
 
 /* ---------- guardar una edición (cola local + publicación) ---------- */
 function needName(cb){if(cfg.nombre)return false;resumeEdit=cb;openCfg("Antes de guardar, escribí tu nombre: queda en el historial de cada edición.");return true}
@@ -809,7 +813,8 @@ function saveEditL(key,patch,accion){if(needName(()=>saveEditL(key,patch,accion)
   const rec=Object.assign({},prev,patch,{por:cfg.nombre,fecha:nowISO(),hist:pushHist(prev,accion)});st.pendL[key]=rec;LS.set("l07pendL",st.pendL);afterEdit()}
 function saveEditT(id,patch,accion){if(needName(()=>saveEditT(id,patch,accion)))return;const prev=st.edT[id]||{};
   const rec=Object.assign({},prev,patch,{por:cfg.nombre,fecha:nowISO(),hist:pushHist(prev,accion)});
-  if(!rec.g&&!rec.estado_manual){st.pendT[id]=null}else st.pendT[id]=rec;LS.set("l07pendT",st.pendT);afterEdit()}
+  if(rec.sr&&!Object.keys(rec.sr).length)delete rec.sr;
+  if(!rec.g&&!rec.estado_manual&&!rec.sr){st.pendT[id]=null}else st.pendT[id]=rec;LS.set("l07pendT",st.pendT);afterEdit()}
 function undoEdit(kind,key){if(kind==="l")st.pendL[key]=null;else st.pendT[key]=null;LS.set("l07pendL",st.pendL);LS.set("l07pendT",st.pendT);afterEdit()}
 function afterEdit(){applyEdits();refreshAfterRev();if(cfg.token&&cfg.owner&&cfg.repo)publish();else say("Guardado en este navegador. Falta publicarlo en GitHub.")}
 
@@ -881,10 +886,28 @@ function attrForm(i,x,y,isNew){const f=D.l[i];if(!f)return;st.hl=new Set([i]);co
 function tramoEditBox(r){const te=r.tedit;const c=r.calc;
   return `<div class="editbox"><h4>Trazado y estado del tramo</h4>
   <div class="note">${r.edited?`Trazado editado por ${esc(te.por||"—")} el ${fmtD(te.fecha)}. El cruce con lineas07 se recalculó sobre este trazado.`:r.parts.length?"Trazado automático, armado sobre los ejes de calle.":"Este tramo no tiene trazado: dibujalo para poder compararlo con lineas07."}${c&&!r.edited?" El cruce se recalculó porque cambiaron líneas de lineas07 cercanas.":""}</div>
+  ${r.extra&&r.extra.length?`<div class="note">Incluye ${r.extra.length} línea(s) integradas desde ${Object.keys(r.tedit.sr).map(sid=>`<a href="#" data-gosr="${sid}">${sid}</a> <a href="#" data-unint="${sid}" title="Quitar la integración">(quitar)</a>`).join(", ")}. Se resaltan con las demás y se descargan con «Líneas vinculadas», pero no cambian la cobertura calculada.</div>`:""}
   <div class="act">${r.parts.length?`<button class="btn" type="button" data-ed="edit">Editar trazado</button><button class="btn" type="button" data-ed="redraw">Dibujar de nuevo</button>`:`<button class="btn primary" type="button" data-ed="redraw">Dibujar trazado</button>`}
   ${r.edited?`<button class="btn" type="button" data-ed="restore">Volver al automático</button>`:""}<button class="btn" type="button" data-ed="newline" title="Dibujar en lineas07 la línea que corresponde a este tramo">Agregar línea en lineas07</button><button class="btn" type="button" data-dl="tr" data-id="${r.id}" title="Descargar como Shapefile las líneas de lineas07 vinculadas a este tramo">Líneas vinculadas (.shp)</button></div>
   <label for="estMan">Estado manual<select id="estMan"><option value="">Automático (${esc(r.calc?r.calc.estado:r.estado)})</option>${ESTADOS.map(e=>`<option ${r.manual===e?"selected":""}>${esc(e)}</option>`).join("")}</select></label>
   <div class="act"><button class="btn" type="button" data-ed="estado">Guardar estado</button>${r.manual?`<span class="note">Estado puesto a mano por ${esc(te&&te.por||"—")}</span>`:""}</div></div>`}
+function normCalle(v){return norm(v).replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function srSuggest(sr){const k=normCalle(sr.calle);const sc=r=>{const c=normCalle(r.calle);return !k?0:c===k?3:(c.includes(k)||k.includes(c))?2:k.split(" ").some(w=>w.length>3&&c.split(" ").includes(w))?1:0};
+  return st.tr.map(r=>[sc(r),r]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+function srIntBox(r){const tid=(st.srInt||{})[r.id];
+  if(tid&&(st.srAuto||{})[r.id]){const t=st.trById[tid];return `<div class="editbox"><h4>Integrada a un tramo del CUR</h4><div class="note">Al corregir el trazado de <a href="#" data-gotr="${tid}">${tid} · ${esc(t.calle)}</a>, sus líneas quedaron dentro del tramo y el cruce las vincula solo. Ya no figura como sin respaldo.</div><div class="act"><button class="btn" type="button" data-sri="go">Ir a ${tid}</button></div></div>`}
+  if(tid){const t=st.trById[tid],rec=(t.tedit||{});return `<div class="editbox"><h4>Integrada a un tramo del CUR</h4><div class="note">Sus ${r.n} línea(s) forman parte de <a href="#" data-gotr="${tid}">${tid} · ${esc(t.calle)}</a> (${esc(t.desde)} – ${esc(t.hasta)}). Integró: ${esc(rec.por||"—")} · ${fmtD(rec.fecha)}.</div><div class="act"><button class="btn" type="button" data-sri="go">Ir a ${tid}</button><button class="btn" type="button" data-sri="undo">Quitar la integración</button></div></div>`}
+  const sug=srSuggest(r);const opts=[...sug,...st.tr.filter(t=>!sug.includes(t))];
+  return `<div class="editbox"><h4>Integrar a un tramo del CUR</h4><div class="note">Si verificaste que estas líneas corresponden a un tramo de los cuadros (por ejemplo, la línea sigue más allá del extremo calculado), integralas: pasan a ese tramo y dejan de figurar como sin respaldo.</div>
+  <label for="srIntSel">Tramo<select id="srIntSel">${sug.length?`<optgroup label="Misma calle">${sug.map(t=>`<option value="${t.id}">${t.id} · ${esc(t.calle)} (${esc(t.desde)} – ${esc(t.hasta)})</option>`).join("")}</optgroup><optgroup label="Todos los tramos">`:""}${opts.filter(t=>!sug.includes(t)).map(t=>`<option value="${t.id}">${t.id} · ${esc(t.calle)} (${esc(t.desde)} – ${esc(t.hasta)})</option>`).join("")}${sug.length?"</optgroup>":""}</select></label>
+  <div class="act"><button class="btn primary" type="button" data-sri="do">Integrar al tramo</button></div></div>`}
+function srIntegrate(srId,trId){const sr=st.srById[srId],t=st.trById[trId];if(!sr||!t)return;const prev=(st.edT[trId]||{}).sr||{};
+  saveEditT(trId,{sr:Object.assign({},prev,{[srId]:sr.fids.slice()})},`Integra ${srId} (${sr.n} línea(s) sin respaldo)`)}
+function srUnintegrate(srId){const trId=(st.srInt||{})[srId];if(!trId)return;const m=Object.assign({},(st.edT[trId]||{}).sr||{});delete m[srId];saveEditT(trId,{sr:m},`Quita integración de ${srId}`)}
+function wireSrInt(r){const host=$("#detSr");for(const b of host.querySelectorAll("[data-sri]"))b.onclick=()=>{const a=b.dataset.sri;
+    if(a==="do")srIntegrate(r.id,$("#srIntSel").value);else if(a==="undo")srUnintegrate(r.id);else if(a==="go"){showTab("tr");select("tr",st.srInt[r.id],true)}};
+  for(const a of host.querySelectorAll("[data-gotr]"))a.onclick=e=>{e.preventDefault();showTab("tr");select("tr",a.dataset.gotr,true)}}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-gosr]"),u=e.target.closest("[data-unint]");if(g){e.preventDefault();showTab("sr");$("#fSrInt").checked=true;renderLists();select("sr",g.dataset.gosr,true)}else if(u){e.preventDefault();srUnintegrate(u.dataset.unint)}});
 function wireTramoEdit(r){const host=$("#detTr");for(const b of host.querySelectorAll("[data-ed]"))b.onclick=()=>{const a=b.dataset.ed;
   if(a==="edit")startEdit("tr",r.id);else if(a==="redraw")startEdit("tr",r.id,{redraw:true});
   else if(a==="restore")saveEditT(r.id,{g:null},"Trazado automático restaurado");
@@ -898,7 +921,7 @@ function prefillFor(r){const tipo=r.cuadro==="5.4"?"Línea particularizada.":r.c
 /* ---------- pestaña Ediciones ---------- */
 function edTabUI(){const L1=Object.entries(st.edT),L2=Object.entries(st.edL);const n=L1.length+L2.length;$("#nEd").textContent=n||"";
   const pend=k=>(k in st.pendT||k in st.pendL)?' <span class="chip k-warn">sin publicar</span>':"";
-  const rowsT=L1.map(([id,rec])=>`<div class="row" data-k="t" data-id="${id}"><span class="id">${id}</span><span class="t">${esc((st.trById[id]||{}).calle||"")}</span><span class="cu">tramo</span><span class="s">${[rec.g?"trazado editado":"",rec.estado_manual?"estado: "+esc(rec.estado_manual):""].filter(Boolean).join(" · ")} · ${esc(rec.por||"")} ${fmtD(rec.fecha)}${pend(id)}</span><span class="chips"><button class="btn sm" type="button" data-undo="t" data-id="${id}">Deshacer</button></span></div>`).join("");
+  const rowsT=L1.map(([id,rec])=>`<div class="row" data-k="t" data-id="${id}"><span class="id">${id}</span><span class="t">${esc((st.trById[id]||{}).calle||"")}</span><span class="cu">tramo</span><span class="s">${[rec.g?"trazado editado":"",rec.estado_manual?"estado: "+esc(rec.estado_manual):"",rec.sr?"integra "+Object.keys(rec.sr).join(", "):""].filter(Boolean).join(" · ")} · ${esc(rec.por||"")} ${fmtD(rec.fecha)}${pend(id)}</span><span class="chips"><button class="btn sm" type="button" data-undo="t" data-id="${id}">Deshacer</button></span></div>`).join("");
   const rowsL=L2.map(([k,rec])=>{const f=D.l[D.lByFid.get(k[0]==="f"?+k.slice(1):k)];const what=rec.nueva&&rec.baja?"línea nueva dada de baja (no se muestra ni se descarga)":[rec.nueva?"línea nueva":"",rec.baja?"dada de baja":"",rec.g&&!rec.nueva?"geometría":"",rec.a&&!rec.nueva?"atributos":""].filter(Boolean).join(" · ");
     return `<div class="row" data-k="l" data-id="${esc(k)}"><span class="id">${k[0]==="f"?"FID "+k.slice(1):"nueva"}</span><span class="t">${esc(f?(f.A.TIPO||"(sin tipo)"):"(no disponible)")}</span><span class="cu">lineas07</span><span class="s">${what} · ${esc(rec.por||"")} ${fmtD(rec.fecha)}${pend(k)}</span><span class="chips"><button class="btn sm" type="button" data-undo="l" data-id="${esc(k)}" ${rec.nueva?'title="Borra la línea nueva por completo"':""}>${rec.nueva?"Eliminar":"Deshacer"}</button></span></div>`}).join("");
   $("#listEd").innerHTML=n?rowsT+rowsL:'<div class="empty">Todavía no hay ediciones. Elegí un tramo para editar su trazado o su estado, o hacé clic en una línea de lineas07 para editar sus atributos.</div>'}
@@ -961,7 +984,7 @@ async function shpZip(feats,base,msg){if(typeof JSZip==="undefined"){say("No se 
 const safeN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dl]");if(!b||!D.ready)return;e.preventDefault();const k=b.dataset.dl;
   if(k==="line"){const f=D.l[+b.dataset.i];if(!f)return;shpZip([f],`lineas07_${f.nueva?"nueva":"FID"+f.fid}${f.A.SMP?"_"+safeN(f.A.SMP):""}`,"Shapefile de la línea descargado")}
-  else if(k==="tr"){const r=st.trById[b.dataset.id];if(!r)return;const fs=(cvOf(r).fids||[]).map(x=>D.l[D.lByFid.get(x)]).filter(f=>f&&!f.baja);
+  else if(k==="tr"){const r=st.trById[b.dataset.id];if(!r)return;const fs=[...new Set([...(cvOf(r).fids||[]),...(r.extra||[])])].map(x=>D.l[D.lByFid.get(x)]).filter(f=>f&&!f.baja);
     if(!fs.length){say("Este tramo no tiene líneas de lineas07 vinculadas.");return}shpZip(fs,`lineas07_${r.id}_${safeN(r.calle)}`,`Shapefile con ${fs.length} línea(s) vinculadas a ${r.id}`)}
   else if(k==="vis"){const fs=D.l.filter(f=>l07Vis(f)&&!f.baja);shpZip(fs,`lineas07_filtradas_${stampName()}`,`Shapefile con ${fs.length} líneas visibles`)}});
 $("#exDxf").onclick=exportDXF;$("#exShp").onclick=exportSHP;$("#exTr").onclick=exportTramosDXF;
