@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T22:08:27.999Z",
+ "actualizado": "2026-12-21T22:08:45.078Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -4390,14 +4390,27 @@
     ]
    ],
    "por": "Junior",
-   "fecha": "2026-12-21T22:08:25.102Z",
+   "fecha": "2026-12-21T22:08:42.503Z",
    "hist": [
+    {
+     "accion": "Integra SR-016 (4 línea(s) sin respaldo)",
+     "por": "Junior",
+     "fecha": "2026-12-21T22:08:42.503Z"
+    },
     {
      "accion": "Trazado editado",
      "por": "Junior",
      "fecha": "2026-12-21T22:08:25.102Z"
     }
-   ]
+   ],
+   "sr": {
+    "SR-016": [
+     1343,
+     1344,
+     1345,
+     1346
+    ]
+   }
   }
  },
  "notas": {
