@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T21:23:17.919Z",
+ "actualizado": "2026-12-21T21:24:22.853Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -864,9 +864,18 @@
    "norma": "",
    "link": "",
    "por": "Junior",
-   "fecha": "2026-12-21T21:19:51.511Z",
+   "fecha": "2026-12-21T21:24:22.046Z",
    "kind": "tr",
-   "hist": []
+   "hist": [
+    {
+     "resultado": "Correcto",
+     "obs": "La Ordenanza N° 50.384 (B.M. N° 20.313, sancionada el 2 de mayo de 1996) es la norma de la Ciudad de Buenos Aires que derogó la traza proyectada de la Autopista AU3 entre la Avenida General Paz y la calle/avenida Congreso, dando origen al trazado vial de la Avenida Parque (actualmente denominada Avenida Parque Roberto Goyeneche entre Av. Congreso y Vedia, por Ley N° 1.405 y Ley N° 4.294). Apertura de la vía pública / Av. Parque (Art. 3°, inc. a): Destinó a vía pública una franja de terreno entre las calles Donado y Holmberg (según los planos del Expediente N° 90.619-95) para materializar la traza vial que conforma la Avenida Parque.",
+     "norma": "",
+     "link": "",
+     "por": "Junior",
+     "fecha": "2026-12-21T21:19:51.511Z"
+    }
+   ]
   }
  },
  "lineas": {},
