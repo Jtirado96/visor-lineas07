@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:41:35.166Z",
+ "actualizado": "2026-12-21T18:42:42.785Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -614,13 +614,22 @@
   },
   "CUR-088": {
    "resultado": "Correcto",
-   "obs": "",
-   "norma": "",
+   "obs": "Artículo 9° de la Ley N° 5.797 menciona a la calle Cochabamba para delimitar la afectación a vía pública de una nueva calle de vinculación en el marco de las obras del Paseo del Bajo. Afectación a vía pública: Destina la superficie necesaria para abrir la vinculación entre la Av. Ing. Luis A. Huergo y la Av. Alicia Moreau de Justo. Ejecución: Determina que AUSA (Autopistas Urbanas S.A.) es el organismo encargado de definir la traza exacta de esa nueva arteria siguiendo las normas sobre apertura de vía pública del Código de Planeamiento Urbano.",
+   "norma": "Ley 5797, B.O. 5105, 10/04/2017",
    "link": "",
    "por": "Junior",
-   "fecha": "2026-12-21T18:41:34.827Z",
+   "fecha": "2026-12-21T18:42:42.050Z",
    "kind": "tr",
-   "hist": []
+   "hist": [
+    {
+     "resultado": "Correcto",
+     "obs": "",
+     "norma": "",
+     "link": "",
+     "por": "Junior",
+     "fecha": "2026-12-21T18:41:34.827Z"
+    }
+   ]
   }
  },
  "lineas": {},
