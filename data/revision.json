@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T18:56:41.002Z",
+ "actualizado": "2026-12-21T18:59:42.358Z",
  "items": {
   "CUR-093": {
    "resultado": "Falta cargar en lineas07",
@@ -665,6 +665,16 @@
    "link": "",
    "por": "Junior",
    "fecha": "2026-12-21T18:53:56.353Z",
+   "kind": "tr",
+   "hist": []
+  },
+  "CUR-129": {
+   "resultado": "Correcto",
+   "obs": "La Ordenanza N° 36.417 (sancionada en 1981) establece la traza y apertura de la Avenida Triunvirato en el tramo comprendido entre las avenidas Elcano y Forest, según el Plano N° 204-C-81, derogando la anterior Ordenanza N° 36.090. Se encuentra materializado.",
+   "norma": "Ordenanza N° 36.417",
+   "link": "",
+   "por": "Junior",
+   "fecha": "2026-12-21T18:59:41.647Z",
    "kind": "tr",
    "hist": []
   }
